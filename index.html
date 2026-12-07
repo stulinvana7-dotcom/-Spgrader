@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CSpgrader</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root,body[data-theme="classic"]{--bg:#0f1318;--bg2:#161c24;--panel:#1d2530;--panel2:#273243;--text:#e6ebf2;--muted:#8a97a8;--accent:#f0a830;--accent2:#4aa3ff;--border:#2d3947;--good:#3ddc84;--bad:#ff4d4d;--btntext:#111;--snow:#ffffff}
+body[data-theme="asiimov"]{--bg:#e6e8eb;--bg2:#ffffff;--panel:#ffffff;--panel2:#eef0f3;--text:#1b1f24;--muted:#69727e;--accent:#ff6a00;--accent2:#222;--border:#cdd2d8;--good:#12a150;--bad:#e11d1d;--btntext:#fff;--snow:#8aa4c8}
+body[data-theme="cyber"]{--bg:#0a0414;--bg2:#12071f;--panel:#1a0b2e;--panel2:#26113f;--text:#f4eaff;--muted:#a78bcf;--accent:#00f0ff;--accent2:#ff2bd6;--border:#4b1d7a;--good:#00ff9c;--bad:#ff2b5e;--btntext:#06020c}
+body[data-theme="hyper"]{--bg:#12001f;--bg2:#1b0030;--panel:#25003f;--panel2:#33005a;--text:#f3ffe0;--muted:#b9a3d6;--accent:#a6ff00;--accent2:#c400ff;--border:#5c1a8f;--good:#a6ff00;--bad:#ff3d81;--btntext:#12001f}
+body[data-theme="gold"]{--bg:#0c0a06;--bg2:#15110a;--panel:#1e180d;--panel2:#2a2213;--text:#f5e9c8;--muted:#a59366;--accent:#ffd24a;--accent2:#c9902a;--border:#4a3b1a;--good:#8be28b;--bad:#ff6b5a;--btntext:#1a1200}
+body[data-theme="newyear"]{--bg:#07162b;--bg2:#0c2140;--panel:#10294d;--panel2:#173868;--text:#eef6ff;--muted:#8fb0d6;--accent:#ff3b4a;--accent2:#2ee6a6;--border:#27508a;--good:#38e8a0;--bad:#ff7a5a;--btntext:#ffffff;--snow:#ffffff}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{font-family:'Inter',system-ui,sans-serif;font-size:14px;color:var(--text)}
+body{min-height:100vh;background:radial-gradient(1000px 500px at 10% -10%,color-mix(in srgb,var(--accent) 14%,transparent),transparent),var(--bg)}
+body[data-theme="newyear"]{background:radial-gradient(900px 500px at 12% -10%,rgba(255,59,74,.22),transparent),radial-gradient(900px 500px at 92% 0,rgba(46,230,166,.16),transparent),var(--bg)}
+.hidden{display:none!important}
+button,select,input{font-family:inherit;font-size:inherit}
+h2{font-family:'Rajdhani',sans-serif;font-size:22px;margin-bottom:10px;letter-spacing:.5px}
+h3{font-family:'Rajdhani',sans-serif;font-size:18px}
+small,.muted{color:var(--muted);font-size:12px}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:10px 20px;background:var(--bg2);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50}
+.logo{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:32px;letter-spacing:1px}
+.logo span{color:var(--accent)}
+body[data-theme="newyear"] .logo::before{content:'🎅 ';font-size:28px}
+.stats{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.stat{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:5px 14px;min-width:110px}
+.stat small{display:block}
+.stat b{font-family:'Rajdhani',sans-serif;font-size:20px}
+.stat b.gold{color:var(--accent)}
+.xpbar{height:4px;background:var(--border);border-radius:3px;margin-top:2px;overflow:hidden}
+.xpbar i{display:block;height:100%;background:var(--accent);width:0}
+#garland{display:none;height:30px;position:relative;overflow:hidden;background:var(--bg2);pointer-events:none}
+body[data-theme="newyear"] #garland{display:flex;justify-content:space-between;padding:0 8px}
+#garland::before{content:'';position:absolute;left:0;right:0;top:6px;height:2px;background:#2b6b45}
+#garland i{position:relative;display:block;width:10px;height:15px;margin-top:7px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;background:var(--bc);box-shadow:0 2px 12px 2px var(--bc);animation:twinkle 1.4s ease-in-out infinite alternate}
+#garland i:nth-child(4n+1){--bc:#ff3b4a;animation-delay:0s}
+#garland i:nth-child(4n+2){--bc:#ffd24a;animation-delay:.35s}
+#garland i:nth-child(4n+3){--bc:#2ee6a6;animation-delay:.7s}
+#garland i:nth-child(4n+4){--bc:#4aa3ff;animation-delay:1.05s}
+@keyframes twinkle{from{opacity:.35;filter:brightness(.8)}to{opacity:1;filter:brightness(1.3)}}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:45;display:none}
+#ticker{display:flex;align-items:center;gap:10px;background:var(--bg2);border-bottom:1px solid var(--border);overflow:hidden;height:44px;padding:0 12px}
+.tk-label{flex:none;background:var(--bad);color:#fff;font-weight:700;font-size:11px;padding:3px 8px;border-radius:4px;letter-spacing:1px}
+#tkTrack{display:flex;gap:10px;overflow:hidden;flex:1;white-space:nowrap}
+.drop{flex:none;border-left:3px solid var(--rc);padding:4px 10px;background:var(--panel);border-radius:4px;font-size:12px;animation:slideIn .5s}
+.drop i{font-style:normal;color:var(--good);font-weight:600;margin-left:4px}
+.drop.own{background:var(--panel2)}
+@keyframes slideIn{from{opacity:0;transform:translateX(-50px)}to{opacity:1;transform:none}}
+#tabs{display:flex;gap:6px;flex-wrap:wrap;padding:12px 20px 0}
+.tabbtn{background:var(--panel);color:var(--muted);border:1px solid var(--border);border-bottom:none;border-radius:8px 8px 0 0;padding:10px 16px;cursor:pointer;font-weight:600}
+.tabbtn:hover{color:var(--text)}
+.tabbtn.active{background:var(--accent);color:var(--btntext);border-color:var(--accent)}
+main{padding:16px 20px 60px;border-top:2px solid var(--accent);max-width:1500px;margin:0 auto}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px}
+.center{text-align:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:900px){.grid2,.uplayout{grid-template-columns:1fr!important}}
+.btn{background:var(--accent);color:var(--btntext);border:none;border-radius:8px;padding:9px 16px;font-weight:700;cursor:pointer;transition:filter .15s,transform .05s}
+.btn:hover{filter:brightness(1.12)}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.4;cursor:not-allowed;filter:none}
+.btn.sec{background:var(--panel2);color:var(--text);border:1px solid var(--border)}
+.btn.bad{background:var(--bad);color:#fff}
+.btn.big{padding:14px 30px;font-size:17px;font-family:'Rajdhani',sans-serif;letter-spacing:1px}
+input[type=number],input[type=text],select{background:var(--bg2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:7px 10px}
+input[type=range]{accent-color:var(--accent);width:100%}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.chip{background:var(--panel2);color:var(--text);border:1px solid var(--cc,var(--border));border-radius:20px;padding:4px 12px;cursor:pointer;font-size:12px;font-weight:600}
+.chip.on{background:var(--cc,var(--accent));color:#fff;border-color:var(--cc,var(--accent))}
+.chip.on:not([style]){color:var(--btntext)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.r0{--rc:#4b69ff}.r1{--rc:#8847ff}.r2{--rc:#d32ce6}.r3{--rc:#eb4b4b}.r4{--rc:#ffd700}
+.grid{display:grid;gap:10px}
+.grid.skins{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));max-height:640px;overflow-y:auto;padding:4px}
+.grid.skins.small{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));max-height:420px}
+.skin{position:relative;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--border);border-bottom:3px solid var(--rc);border-radius:8px;padding:8px 6px;cursor:pointer;text-align:center;overflow:hidden;transition:transform .12s}
+.skin::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--rc) 28%,transparent),transparent 70%);pointer-events:none}
+.skin:hover{transform:translateY(-2px)}
+.skin.sel{outline:2px solid var(--accent);transform:translateY(-3px)}
+.skin.mini{cursor:default}
+.sk-ico{font-size:34px;position:relative}
+.sk-w{font-size:11px;color:var(--muted);position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sk-n{font-size:12px;font-weight:600;position:relative;min-height:30px}
+.sk-f{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);position:relative;margin-top:2px}
+.sk-p{font-weight:700;color:var(--good);position:relative;margin-top:2px}
+.stb{position:absolute;top:4px;left:4px;background:#cf6a32;color:#fff;font-size:9px;padding:1px 4px;border-radius:3px;z-index:2;font-weight:700}
+.chbadge{position:relative;font-size:11px;font-weight:700;color:var(--accent)}
+/* clicker */
+.tapwrap{position:relative;display:inline-block;margin:10px 0}
+.tap{width:250px;height:250px;border-radius:50%;border:4px solid var(--accent);background:radial-gradient(circle,var(--panel2),var(--panel));cursor:pointer;transition:transform .05s;box-shadow:0 0 40px color-mix(in srgb,var(--accent) 35%,transparent);user-select:none;-webkit-user-select:none}
+.tap:active{transform:scale(.94)}
+.tap svg{width:150px;height:150px;pointer-events:none}
+.fx{position:absolute;pointer-events:none;font-weight:700;font-family:'Rajdhani',sans-serif;font-size:22px;color:var(--good);animation:floatUp .9s forwards;text-shadow:0 0 6px #000;z-index:5}
+.fx.crit{color:var(--accent);font-size:30px}
+@keyframes floatUp{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-80px)}}
+.tapinfo{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-top:8px}
+.tapinfo div{background:var(--panel2);border-radius:8px;padding:6px 12px}
+.tapinfo b{display:block;color:var(--accent);font-family:'Rajdhani',sans-serif;font-size:18px}
+.shoprow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;border:1px solid var(--border);border-radius:8px;margin-bottom:10px;background:var(--panel2)}
+/* cases */
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.ccard{background:linear-gradient(145deg,var(--c1),var(--c2));border-radius:14px;padding:18px;text-align:center;cursor:pointer;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.6);transition:transform .15s;border:1px solid rgba(255,255,255,.2)}
+.ccard:hover{transform:translateY(-4px) scale(1.02)}
+.ccard .ci{font-size:64px}
+.ccard h3{margin:6px 0}
+.ccard .cp{font-family:'Rajdhani',sans-serif;font-size:22px;font-weight:700}
+.roul{position:relative;overflow:hidden;height:176px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;margin:10px 0}
+.roul::after{content:'';position:absolute;left:50%;top:0;bottom:0;width:3px;background:var(--accent);transform:translateX(-50%);z-index:3;box-shadow:0 0 14px var(--accent)}
+.rtrack{display:flex;position:absolute;left:0;top:12px;will-change:transform}
+.tile{width:146px;height:150px;margin:0 2px;flex:none;background:linear-gradient(180deg,var(--panel2),var(--panel));border-bottom:4px solid var(--rc);border-radius:6px;text-align:center;padding-top:14px;position:relative;overflow:hidden}
+.tile::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--rc) 30%,transparent),transparent 70%)}
+.tile.win{outline:3px solid var(--accent)}
+.tile .t-ico{font-size:40px;position:relative}
+.tile .t-w{font-size:11px;color:var(--muted);position:relative;margin-top:6px}
+.tile .t-n{font-size:12px;font-weight:600;position:relative;padding:0 4px}
+.rgroup{margin-top:14px}
+.rgroup h3{border-left:4px solid var(--rc);padding-left:8px;margin-bottom:8px;color:var(--rc)}
+/* upgrader */
+.uplayout{display:grid;grid-template-columns:1fr 340px 1fr;gap:16px}
+.wheelwrap{display:flex;justify-content:center;margin:14px 0}
+.wheel{position:relative;width:260px;height:260px;border-radius:50%;background:conic-gradient(var(--good) 0deg 0deg,#3a1f27 0deg 360deg);border:4px solid var(--border);box-shadow:0 0 30px rgba(0,0,0,.4)}
+.hand{position:absolute;inset:0;transform:rotate(0deg);z-index:1}
+.hand::before{content:'';position:absolute;left:50%;top:-10px;transform:translateX(-50%);border-left:11px solid transparent;border-right:11px solid transparent;border-top:24px solid var(--text)}
+.hand::after{content:'';position:absolute;left:50%;top:10px;width:3px;height:calc(50% - 10px);background:var(--text);transform:translateX(-50%);border-radius:2px}
+.wheel-in{position:absolute;left:50%;top:50%;width:150px;height:150px;transform:translate(-50%,-50%);border-radius:50%;background:var(--panel);border:2px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:2}
+.wheel-in #wChance{font-family:'Rajdhani',sans-serif;font-size:34px;font-weight:700;color:var(--good)}
+.tbox{min-height:110px;display:flex;justify-content:center;align-items:center}
+.tbox .skin{width:130px}
+.balbox{margin-top:12px;padding-top:10px;border-top:1px solid var(--border)}
+#upRes{margin-top:10px;font-weight:600;min-height:20px}
+#upWarn{min-height:16px;margin-top:4px}
+/* bots */
+.botsgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;margin:12px 0}
+.bot{background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.bot h3{display:flex;justify-content:space-between;align-items:center}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--bad)}
+.dot.on{background:var(--good);box-shadow:0 0 8px var(--good)}
+.prog{height:6px;background:var(--border);border-radius:3px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--accent)}
+#botLog{max-height:340px;overflow-y:auto;font-size:12px;font-family:ui-monospace,Consolas,monospace;background:var(--bg2);border-radius:8px;padding:8px}
+.logline{padding:3px 6px;border-left:3px solid var(--rc,var(--muted));margin-bottom:2px}
+.logline .lt{color:var(--muted)}
+.logline em{color:var(--accent);font-style:normal}
+/* market */
+.listing{display:grid;grid-template-columns:130px 1fr auto;gap:10px;align-items:center;background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:8px;margin-bottom:8px}
+.listing .skin{cursor:default}
+.listing .skin:hover{transform:none}
+.diff.neg{color:var(--good)}.diff.pos{color:var(--bad)}
+.mylist{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px;border-bottom:1px solid var(--border)}
+.scroll{max-height:700px;overflow-y:auto;padding-right:4px}
+.ctslots{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}
+.cslot{height:64px;border:2px dashed var(--border);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:26px;border-bottom:3px solid var(--rc,var(--border))}
+/* modals */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:200;padding:16px;backdrop-filter:blur(3px)}
+.mbox{background:var(--panel);border:1px solid var(--accent);border-radius:14px;padding:22px;max-width:480px;width:100%;max-height:90vh;overflow-y:auto}
+.mbox.wide{max-width:780px;padding:0;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 10px 60px rgba(0,0,0,.6)}
+.mhead{display:flex;justify-content:space-between;align-items:center;padding:14px 22px;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 40%,var(--panel)),var(--panel));border-bottom:1px solid var(--border)}
+.mhead h2{margin:0}
+.xbtn{background:rgba(0,0,0,.25);border:1px solid var(--border);color:var(--text);width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:15px}
+.xbtn:hover{background:var(--bad);color:#fff}
+.mbody{padding:18px 22px;overflow-y:auto;display:flex;flex-direction:column;gap:14px}
+.mfoot{padding:12px 22px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;background:var(--bg2)}
+.sblock{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:14px}
+.sblock h4{font-family:'Rajdhani',sans-serif;font-size:18px;margin-bottom:10px;display:flex;align-items:center;gap:8px;letter-spacing:.5px}
+.thgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.thcard{position:relative;border:2px solid var(--border);border-radius:12px;padding:8px;background:var(--panel);color:var(--text);cursor:pointer;text-align:left;transition:transform .15s,box-shadow .15s}
+.thcard:hover{transform:translateY(-2px)}
+.thcard.on{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)}
+.thprev{height:58px;border-radius:8px;position:relative;overflow:hidden;background:linear-gradient(135deg,var(--t1),var(--t2));margin-bottom:7px}
+.thprev i{position:absolute;display:block}
+.thprev i:nth-child(1){width:28px;height:28px;border-radius:50%;background:var(--t3);left:10px;top:15px;box-shadow:0 0 12px var(--t3)}
+.thprev i:nth-child(2){width:56px;height:8px;border-radius:4px;background:var(--t3);opacity:.75;right:10px;top:16px}
+.thprev i:nth-child(3){width:38px;height:8px;border-radius:4px;background:var(--t4);right:10px;top:32px}
+.thcard b{display:block;font-size:13px}
+.thcard .newb{position:absolute;top:2px;right:2px;background:#ff3b4a;color:#fff;font-size:9px;font-weight:700;padding:2px 7px;border-radius:10px;z-index:2;letter-spacing:.5px}
+.packgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.pack{display:flex;align-items:center;gap:10px;border:2px solid var(--border);border-radius:10px;padding:10px;background:var(--panel);cursor:pointer;text-align:left;color:var(--text);transition:transform .15s}
+.pack:hover{transform:translateY(-2px)}
+.pack.on{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent)}
+.pack .pi{font-size:26px;flex:none}
+.pack .pt{flex:1;min-width:0}
+.pack .pt b{display:block;font-size:13px}
+.pack .pl{flex:none;width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--btntext);border:none;cursor:pointer;font-size:13px}
+.res{text-align:center}
+.res .skin{width:200px;margin:12px auto;transform:scale(1.1)}
+.res .skin .sk-ico{font-size:60px}
+.res .btns,.promo .btns{display:flex;gap:10px;justify-content:center;margin-top:18px}
+.promo{text-align:center}
+.promoico{font-size:54px}
+.promo input{width:100%;text-align:center;font-size:18px;letter-spacing:3px;text-transform:uppercase;margin:12px 0 0;padding:12px}
+.rewgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;max-height:320px;overflow-y:auto;margin:12px 0;padding:4px}
+.rewline{font-weight:700;color:var(--good);margin:4px 0}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.srow:last-child{border-bottom:none}
+.sw{position:relative;width:46px;height:24px;flex:none}
+.sw input{opacity:0;width:0;height:0}
+.sw i{position:absolute;inset:0;background:var(--border);border-radius:24px;cursor:pointer;transition:.2s}
+.sw i::before{content:'';position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.sw input:checked+i{background:var(--accent)}
+.sw input:checked+i::before{transform:translateX(22px)}
+#capArena{position:relative;width:340px;height:220px;max-width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:10px;margin:12px auto 0;overflow:hidden}
+.target{position:absolute;width:44px;height:44px;border-radius:50%;cursor:pointer}
+.target.good{background:radial-gradient(circle,#fff 0 12%,#1fd45a 13% 35%,#fff 36% 50%,#1fd45a 51%);box-shadow:0 0 10px #1fd45a}
+.target.bad{background:radial-gradient(circle,#fff 0 12%,#a33 13% 35%,#fff 36% 50%,#a33 51%);opacity:.85}
+#toasts{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:300}
+.toast{background:var(--panel);border:1px solid var(--border);border-left:4px solid var(--accent);padding:10px 14px;border-radius:8px;box-shadow:0 4px 18px rgba(0,0,0,.5);animation:slideIn .3s;max-width:340px}
+.toast.good{border-left-color:var(--good)}.toast.bad{border-left-color:var(--bad)}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+</style>
+</head>
+<body data-theme="classic">
+<canvas id="snow"></canvas>
+<header>
+  <div class="logo">CS<span>p</span>grader</div>
+  <div class="stats">
+    <div class="stat"><small data-i18n="balance"></small><b id="hBal" class="gold">$0.00</b></div>
+    <div class="stat"><small data-i18n="level"></small><b id="hLvl">1</b><div class="xpbar"><i id="hXp"></i></div></div>
+    <div class="stat"><small data-i18n="invValue"></small><b id="hInv">$0.00</b></div>
+    <button class="btn sec" id="btnPromo">🎁 <span data-i18n="promo"></span></button>
+    <button class="btn sec" id="btnSettings" title="Settings">⚙️</button>
+  </div>
+</header>
+<div id="garland" aria-hidden="true"></div>
+<div id="ticker"><div class="tk-label">LIVE</div><div id="tkTrack"></div></div>
+<nav id="tabs"></nav>
+<main>
+  <section id="tab-clicker"></section>
+  <section id="tab-cases" class="hidden"></section>
+  <section id="tab-upgrader" class="hidden"></section>
+  <section id="tab-bots" class="hidden"></section>
+  <section id="tab-market" class="hidden"></section>
+  <section id="tab-contracts" class="hidden"></section>
+  <section id="tab-inventory" class="hidden"></section>
+</main>
+
+<div id="mSettings" class="modal hidden"><div class="mbox wide">
+  <div class="mhead"><h2>⚙️ <span data-i18n="settings"></span></h2><button class="xbtn" id="sX">✕</button></div>
+  <div class="mbody" id="sBody"></div>
+  <div class="mfoot"><button class="btn sec" id="sClose" data-i18n="close"></button></div>
+</div></div>
+<div id="mCaptcha" class="modal hidden"><div class="mbox center">
+  <h2 data-i18n="captchaTitle"></h2><p data-i18n="captchaText"></p><div id="capArena"></div>
+</div></div>
+<div id="mGeneric" class="modal hidden"><div class="mbox" id="mgBox"></div></div>
+<div id="toasts"></div>
+
+<script>
+'use strict';
+/* ====================== CONSTANTS & DATA ====================== */
+const LS_KEY='cspgrader_save_v1';
+const RCHANCE=[79.92,15.98,3.20,0.64,0.26];
+const RCOL=['#4b69ff','#8847ff','#d32ce6','#eb4b4b','#ffd700'];
+const WEARS=[
+  {k:'FN',lo:0.0001,hi:0.07,m:1.6},
+  {k:'MW',lo:0.07,hi:0.15,m:1.25},
+  {k:'FT',lo:0.15,hi:0.38,m:1.0},
+  {k:'WW',lo:0.38,hi:0.45,m:0.8},
+  {k:'BS',lo:0.45,hi:0.9999,m:0.65}
+];
+const QUICK=0.8, FEE=0.08, MAXINV=2000;
+const SLOT_COSTS=[20,120,500,2000,8000];
+const NICKS=['BlueGem','CasePilot','NeonViper','FadeCollector','Dr.Float','LootGoblin','RushBeta','AWPenjoyer','KnifeHunter','TradeBot9','MirageMain','FlickMaster','SkinSultan','PistolRound','CrateKing','GoldDigger','FloatHunter','LuckyTap','SprayControl','DustRunner'];
+
+const THEMES=[
+  {id:'newyear',emoji:'🎄',c:['#07162b','#173868','#ff3b4a','#2ee6a6']},
+  {id:'classic',emoji:'🎯',c:['#0f1318','#273243','#f0a830','#4aa3ff']},
+  {id:'asiimov',emoji:'🟠',c:['#e6e8eb','#ffffff','#ff6a00','#222222']},
+  {id:'cyber',emoji:'🌆',c:['#0a0414','#26113f','#00f0ff','#ff2bd6']},
+  {id:'hyper',emoji:'🐲',c:['#12001f','#33005a','#a6ff00','#c400ff']},
+  {id:'gold',emoji:'👑',c:['#0c0a06','#2a2213','#ffd24a','#c9902a']}
+];
+const PACK_IDS=['classic','retro','crystal','synth','bells'];
+const PACK_EMOJI={classic:'🎧',retro:'👾',crystal:'💎',synth:'🎹',bells:'🔔'};
+
+const CASES=[
+{id:'kilowatt',name:'Kilowatt Case',price:1.20,icon:'⚡',c1:'#35e0ff',c2:'#1b4b8a',items:[
+  [['Nova | Dark Sigil',0.12],['Dual Berettas | Hideout',0.15],['UMP-45 | Motorized',0.18],['Glock-18 | Block-18',0.45]],
+  [['M4A4 | Etch Lord',1.40],['Five-SeveN | Hybrid',1.80],['MP7 | Just Smile',2.10]],
+  [['Zeus x27 | Olympus',8.50],['USP-S | Jawbreaker',12.00],['M4A1-S | Black Lotus',16.50]],
+  [['AWP | Chrome Cannon',48.00],['AK-47 | Inheritance',85.00]],
+  [['★ Kukri Knife | Fade',520.00],['★ Kukri Knife | Slaughter',380.00]]]},
+{id:'revolution',name:'Revolution Case',price:0.85,icon:'🌀',c1:'#ff5ea8',c2:'#5b1d7a',items:[
+  [['MP9 | Featherweight',0.10],['MAG-7 | Insomnia',0.11],['P250 | Re.built',0.16]],
+  [['Glock-18 | Umbral Rabbit',1.10],['MAC-10 | Sakkaku',1.50],['M4A1-S | Emphorosaur-S',2.20]],
+  [['P2000 | Wicked Sick',5.50],['AWP | Duality',7.80],['UMP-45 | Wild Child',6.20]],
+  [['AK-47 | Head Shot',24.00],['M4A4 | Temukau',36.00]],
+  [['★ Sport Gloves | Vice',1150.00],['★ Specialist Gloves | Field Agent',420.00]]]},
+{id:'dreams',name:'Dreams & Nightmares Case',price:1.60,icon:'🌙',c1:'#b57bff',c2:'#2b1a5e',items:[
+  [['Five-SeveN | Scrawl',0.15],['SCAR-20 | Poultrygeist',0.14],['MP5-SD | Necro Jr.',0.18]],
+  [['PP-Bizon | Space Cat',1.30],['G3SG1 | Dream Glade',1.20],['XM1014 | Zombie Offensive',1.60]],
+  [['Dual Berettas | Melondrama',6.50],['FAMAS | Rapid Eye Movement',7.20],['MP7 | Abyssal Apparition',8.00]],
+  [['MP9 | Starlight Protector',18.00],['AK-47 | Nightwish',28.00]],
+  [['★ Butterfly Knife | Gamma Doppler',2400.00],['★ Huntsman Knife | Lore',260.00]]]},
+{id:'bravo',name:'Operation Bravo Case',price:55.00,icon:'🎖️',c1:'#d9b25f',c2:'#4a3b1a',items:[
+  [['SG 553 | Wave Spray',7.50],['Dual Berettas | Black Limba',8.00]],
+  [['MAC-10 | Graven',18.00],['USP-S | Overgrowth',32.00]],
+  [['P90 | Emerald Dragon',95.00],['AWP | Graphite',195.00]],
+  [['Desert Eagle | Golden Koi',110.00],['AK-47 | Fire Serpent',980.00]],
+  [['★ Karambit | Case Hardened',1450.00],['★ Bayonet | Fade',720.00]]]},
+{id:'cobble',name:'Cobblestone Souvenir Package',price:1200.00,icon:'🪨',c1:'#9aa0a6',c2:'#454a50',items:[
+  [['Dual Berettas | Briar',18.00],['P90 | Storm',22.00],['USP-S | Royal Blue',45.00]],
+  [['M4A4 | Tornado',110.00],['Desert Eagle | Hand Cannon',460.00]],
+  [['M4A1-S | Knight',2600.00]],
+  [['AWP | Dragon Lore',8500.00]],
+  []]}
+];
+const ALL=[];const ALLMAP={};
+CASES.forEach(c=>{c.pool=c.items.map((arr,r)=>arr.map(([n,p])=>({name:n,base:p,r:r,cid:c.id})));c.pool.forEach(a=>a.forEach(d=>{ALL.push(d);ALLMAP[d.name]=d;}));});
+const getCase=id=>CASES.find(c=>c.id===id);
+
+/* ====================== PROMO CODES ====================== */
+/* skins: [name, float, statTrak]; rand: [[rarity, count]] */
+const PROMOS={
+  WELCOME:{money:2,skins:[['P250 | Re.built',0.20,false],['MP9 | Featherweight',0.05,false]]},
+  CLICKER:{money:1.5,xp:30},
+  RICHBOY:{money:100},
+  NEWYEAR:{money:10,xp:100,skins:[['AK-47 | Head Shot',0.18,false],['Glock-18 | Umbral Rabbit',0.03,true]]},
+  SNOWFLAKE:{skins:[['MAC-10 | Sakkaku',0.02,false],['M4A1-S | Emphorosaur-S',0.10,false],['P2000 | Wicked Sick',0.25,false]]},
+  GINGERBREAD:{money:5,skins:[['MP7 | Just Smile',0.05,true],['Five-SeveN | Hybrid',0.10,false],['XM1014 | Zombie Offensive',0.08,false]]},
+  JINGLEBELLS:{rand:[[0,10]]},
+  SNOWMAN:{rand:[[1,3]]},
+  FROST:{skins:[['AWP | Duality',0.03,false],['USP-S | Jawbreaker',0.12,true]]},
+  REINDEER:{skins:[['M4A4 | Temukau',0.10,false]]},
+  MIDNIGHT:{skins:[['AK-47 | Nightwish',0.20,false],['MP9 | Starlight Protector',0.05,false]]},
+  SANTA:{money:25,skins:[['★ Huntsman Knife | Lore',0.20,false]]},
+  GOLDENKOI:{skins:[['Desert Eagle | Golden Koi',0.02,false]]},
+  KUKRI:{skins:[['★ Kukri Knife | Slaughter',0.10,false]]},
+  GLOVES:{skins:[['★ Specialist Gloves | Field Agent',0.25,false]]},
+  FIRESERPENT:{skins:[['AK-47 | Fire Serpent',0.60,false]]},
+  DRAGONLORE:{skins:[['AWP | Dragon Lore',0.60,false]]}
+};
+
+/* ====================== I18N ====================== */
+const I18N={
+ru:{
+balance:'Баланс',level:'Уровень',invValue:'Инвентарь',
+tab_clicker:'Кликер',tab_cases:'Кейсы',tab_upgrader:'Апгрейдер',tab_bots:'Боты',tab_market:'Маркет',tab_contracts:'Контракты',tab_inventory:'Инвентарь',
+tapZone:'Tap Zone',tapHint:'Жми на кейс — зарабатывай!',clickShop:'Улучшения клика',
+up_click:'Сила клика',up_click_d:'+$0.05 за каждый клик',up_crit:'Шанс крита',up_crit_d:'+2% к шансу крита (макс. 50%)',
+up_mult:'Множитель крита',up_mult_d:'+0.25x к множителю крита',up_auto:'Автодоход',up_auto_d:'+$0.03 в секунду',
+lvl:'Ур.',clickPower:'Клик',critChance:'Шанс крита',critMult:'Множитель',autoIncome:'Авто / сек',totalClicks:'Всего кликов',
+captchaTitle:'Проверка на робота',captchaText:'Слишком быстро или слишком ровно! Нажми на зелёную мишень.',captchaOk:'Проверка пройдена',captchaFail:'Не та мишень!',
+casesTitle:'Кейсы',open:'Открыть',fastOpen:'Быстрое открытие',back:'← Назад',contents:'Содержимое кейса',chance:'Шанс',noFunds:'Недостаточно средств',
+sell:'Продать',sellFor:'Продать за {0}',ok:'ОК',dropped:'выбил',you:'Ты',invFull:'Инвентарь переполнен — предмет продан',
+openedHint:'Выпало',quickNote:'Быстрая продажа = 80% цены',
+upYour:'Твои скины',upAddBal:'Добавить баланс',upStake:'Ставка',upTargets:'Цели',upAny:'Любой',upNoStake:'Выбери скины или добавь баланс',upGo:'Апгрейд',upChance:'Шанс',
+upWin:'Успех! Получен {0}',upLose:'Неудача. Ставка потеряна',upSelectTarget:'Выбери цель',upMinChance:'Шанс ниже 1%',upRarity:'Редкость',upNoTargets:'Нет подходящих целей',
+botsTitle:'Боты-открыватели',botSlots:'Слоты: {0}/5',buySlot:'Купить слот ({0})',botN:'Бот #{0}',botCase:'Кейс',botSpeed:'Скорость',botInterval:'{0} с / кейс',botUpgrade:'Прокачать',botMax:'МАКС',botOn:'ВКЛ',botOff:'ВЫКЛ',botAutosell:'Автопродажа дешевле $',botLog:'Лента ботов',botNoFunds:'не хватает денег на кейс',botEmpty:'Купи слот, чтобы запустить бота',botSold:'автопродажа',
+mkBuy:'Купить у ботов',mkSell:'Продать ботам',mkRefresh:'Обновить',mkQuick:'Быстрый выкуп лучшего',mkAll:'Все',mkSeller:'Продавец',mkMarket:'Рынок',mkMyListings:'Мои лоты',mkList:'Выставить',mkCancel:'Снять',mkPrice:'Твоя цена ($)',mkNoItem:'Выбери скин из инвентаря',
+mkExpected:'Ожидаемое время продажи: {0}',mkNet:'Получишь после комиссии {0}%: {1}',mkSoldMsg:'Бот купил {0} за {1}',mkBought:'Куплено: {0}',mkNone:'Нет лотов',mkListed:'Лот выставлен',mkBuyBtn:'Купить',mkFee:'Комиссия',sec:'с',min:'мин',forever:'очень долго',
+ctTitle:'Контракты обмена',ctDesc:'Обменяй 10 скинов одной редкости на 1 скин редкостью выше.',ctSign:'Подписать контракт',ctNeed:'Нужно 10 скинов ({0}/10)',ctOutRarity:'Результат: {0}. Вложено: {1}',ctDone:'Контракт выполнен!',ctPick:'Выбери скины (до 10)',
+invTitle:'Инвентарь',invAll:'Все',invSortPrice:'По цене',invSortNew:'Сначала новые',invSelAll:'Выбрать все',invClear:'Снять выбор',invSellSel:'Продать выбранные ({0}) за {1}',invEmpty:'Инвентарь пуст',invCount:'Предметов: {0}',
+settings:'Настройки',language:'Язык',sound:'Звук',soundOn:'Звук включён',volume:'Громкость',soundPack:'Звуковой пакет',theme:'Тема оформления',effects:'Эффекты',snow:'Снегопад',data:'Данные',autosave:'Прогресс сохраняется автоматически',badgeNew:'НОВОЕ',play:'Прослушать',reset:'Сбросить прогресс',resetConfirm:'Удалить весь прогресс? Это нельзя отменить.',close:'Закрыть',
+th_classic:'CS2 Classic Dark',th_asiimov:'Asiimov',th_cyber:'Cyberpunk Neon',th_hyper:'Hyper Beast',th_gold:'Gold Luxury',th_newyear:'Новый год',
+snd_classic:'Классика',snd_classic_d:'Привычные игровые звуки',snd_retro:'Ретро 8-бит',snd_retro_d:'Пиксельные писки',snd_crystal:'Кристалл',snd_crystal_d:'Звонкие стеклянные ноты',snd_synth:'Синтвейв',snd_synth_d:'Неоновый синтезатор',snd_bells:'Новогодние колокольчики',snd_bells_d:'Праздничный перезвон',
+promo:'Промокод',promoTitle:'Активация промокода',promoHint:'Введи промокод и получи награду!',promoPlaceholder:'ВВЕДИ КОД',promoActivate:'Активировать',promoUsed:'Этот промокод уже использован',promoInvalid:'Неверный промокод',promoOk:'Промокод активирован!',promoCount:'Активировано кодов: {0}',promoMoney:'Деньги: +{0}',promoXp:'Опыт: +{0} XP',
+offline:'Оффлайн-доход: {0}',loaded:'Прогресс загружен',
+rar_0:'Армейское',rar_1:'Запрещённое',rar_2:'Засекреченное',rar_3:'Тайное',rar_4:'Редкий особый предмет',
+wear_0:'Прямо с завода',wear_1:'Немного поношенное',wear_2:'После полевых испытаний',wear_3:'Поношенное',wear_4:'Закалённое в боях',
+opened:'Открыто кейсов',float:'Флоат'},
+en:{
+balance:'Balance',level:'Level',invValue:'Inventory',
+tab_clicker:'Clicker',tab_cases:'Cases',tab_upgrader:'Upgrader',tab_bots:'Case Bots',tab_market:'Bot Market',tab_contracts:'Trade-Up',tab_inventory:'Inventory',
+tapZone:'Tap Zone',tapHint:'Tap the case to earn!',clickShop:'Click upgrades',
+up_click:'Click Power',up_click_d:'+$0.05 per click',up_crit:'Crit Chance',up_crit_d:'+2% crit chance (max 50%)',
+up_mult:'Crit Multiplier',up_mult_d:'+0.25x crit multiplier',up_auto:'Auto Income',up_auto_d:'+$0.03 per second',
+lvl:'Lv.',clickPower:'Click',critChance:'Crit chance',critMult:'Multiplier',autoIncome:'Auto / sec',totalClicks:'Total clicks',
+captchaTitle:'Robot check',captchaText:'Too fast or too regular! Click the green target.',captchaOk:'Check passed',captchaFail:'Wrong target!',
+casesTitle:'Cases',open:'Open',fastOpen:'Fast open',back:'← Back',contents:'Case contents',chance:'Chance',noFunds:'Not enough funds',
+sell:'Sell',sellFor:'Sell for {0}',ok:'OK',dropped:'dropped',you:'You',invFull:'Inventory full — item sold',
+openedHint:'You got',quickNote:'Quick sell = 80% of price',
+upYour:'Your skins',upAddBal:'Add balance',upStake:'Stake',upTargets:'Targets',upAny:'Any',upNoStake:'Pick skins or add balance',upGo:'Upgrade',upChance:'Chance',
+upWin:'Success! You got {0}',upLose:'Failed. Stake lost',upSelectTarget:'Select a target',upMinChance:'Chance below 1%',upRarity:'Rarity',upNoTargets:'No suitable targets',
+botsTitle:'Case Bots',botSlots:'Slots: {0}/5',buySlot:'Buy slot ({0})',botN:'Bot #{0}',botCase:'Case',botSpeed:'Speed',botInterval:'{0} s / case',botUpgrade:'Upgrade',botMax:'MAX',botOn:'ON',botOff:'OFF',botAutosell:'Auto-sell cheaper than $',botLog:'Bot log',botNoFunds:'not enough money for a case',botEmpty:'Buy a slot to start a bot',botSold:'auto-sold',
+mkBuy:'Buy from bots',mkSell:'Sell to bots',mkRefresh:'Refresh',mkQuick:'Quick-buy best deal',mkAll:'All',mkSeller:'Seller',mkMarket:'Market',mkMyListings:'My listings',mkList:'List item',mkCancel:'Cancel',mkPrice:'Your price ($)',mkNoItem:'Select a skin from inventory',
+mkExpected:'Expected time to sell: {0}',mkNet:'You receive after {0}% fee: {1}',mkSoldMsg:'A bot bought {0} for {1}',mkBought:'Purchased: {0}',mkNone:'No listings',mkListed:'Item listed',mkBuyBtn:'Buy',mkFee:'Fee',sec:'s',min:'min',forever:'very long',
+ctTitle:'Trade-Up Contracts',ctDesc:'Trade 10 skins of the same rarity for 1 skin of the next rarity.',ctSign:'Sign contract',ctNeed:'Need 10 skins ({0}/10)',ctOutRarity:'Result: {0}. Input value: {1}',ctDone:'Contract complete!',ctPick:'Pick skins (up to 10)',
+invTitle:'Inventory',invAll:'All',invSortPrice:'By price',invSortNew:'Newest first',invSelAll:'Select all',invClear:'Clear selection',invSellSel:'Sell selected ({0}) for {1}',invEmpty:'Inventory is empty',invCount:'Items: {0}',
+settings:'Settings',language:'Language',sound:'Sound',soundOn:'Sound enabled',volume:'Volume',soundPack:'Sound pack',theme:'Theme',effects:'Effects',snow:'Snowfall',data:'Data',autosave:'Progress is saved automatically',badgeNew:'NEW',play:'Preview',reset:'Reset progress',resetConfirm:'Delete all progress? This cannot be undone.',close:'Close',
+th_classic:'CS2 Classic Dark',th_asiimov:'Asiimov',th_cyber:'Cyberpunk Neon',th_hyper:'Hyper Beast',th_gold:'Gold Luxury',th_newyear:'New Year',
+snd_classic:'Classic',snd_classic_d:'Familiar game sounds',snd_retro:'Retro 8-bit',snd_retro_d:'Pixel beeps',snd_crystal:'Crystal',snd_crystal_d:'Ringing glass notes',snd_synth:'Synthwave',snd_synth_d:'Neon synthesizer',snd_bells:'Christmas Bells',snd_bells_d:'Festive jingle',
+promo:'Promo code',promoTitle:'Redeem promo code',promoHint:'Enter a promo code and get a reward!',promoPlaceholder:'ENTER CODE',promoActivate:'Redeem',promoUsed:'This promo code was already used',promoInvalid:'Invalid promo code',promoOk:'Promo code redeemed!',promoCount:'Codes redeemed: {0}',promoMoney:'Money: +{0}',promoXp:'Experience: +{0} XP',
+offline:'Offline income: {0}',loaded:'Progress loaded',
+rar_0:'Mil-Spec',rar_1:'Restricted',rar_2:'Classified',rar_3:'Covert',rar_4:'Rare Special Item',
+wear_0:'Factory New',wear_1:'Minimal Wear',wear_2:'Field-Tested',wear_3:'Well-Worn',wear_4:'Battle-Scarred',
+opened:'Cases opened',float:'Float'}
+};
+function t(k,...a){const d=I18N[S.settings.lang]||I18N.ru;let s=d[k];if(s===undefined)s=k;return s.replace(/\{(\d)\}/g,(m,i)=>a[i]!==undefined?a[i]:m);}
+
+/* ====================== STATE ====================== */
+function defState(){return{balance:0,xp:0,clicks:0,earned:0,up:{click:0,crit:0,mult:0,auto:0},inv:[],nextId:1,bots:[],slots:0,listings:[],market:[],opened:0,promos:[],settings:{lang:'ru',theme:'classic',sound:true,vol:0.5,pack:'classic',snow:false},saved:Date.now()};}
+let resetting=false;
+let S=loadState();
+function loadState(){
+  try{
+    const raw=localStorage.getItem(LS_KEY);
+    if(raw){
+      const o=JSON.parse(raw);const d=defState();
+      const s=Object.assign(d,o);
+      s.up=Object.assign(defState().up,o.up||{});
+      s.settings=Object.assign(defState().settings,o.settings||{});
+      s.promos=Array.isArray(o.promos)?o.promos:[];
+      s.inv=(s.inv||[]).map(fixItem);
+      s.listings=(s.listings||[]).map(L=>{L.item=fixItem(L.item);return L;});
+      s.market=(s.market||[]).map(L=>{L.item=fixItem(L.item);return L;});
+      s.bots=(s.bots||[]).map(b=>Object.assign({case:'revolution',lvl:0,on:false,sell:0},b,{acc:0}));
+      return s;
+    }
+  }catch(e){console.warn('load failed',e);}
+  return defState();
+}
+function fixItem(it){if(it.w===undefined)it.w=wearIdx(it.f);return it;}
+function saveState(){if(resetting)return;try{S.saved=Date.now();localStorage.setItem(LS_KEY,JSON.stringify(S,(k,v)=>k==='acc'||k==='warn'?undefined:v));}catch(e){console.warn('save failed',e);}}
+
+/* ====================== HELPERS ====================== */
+const $=id=>document.getElementById(id);
+const r2=n=>Math.round(n*100)/100;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function fmt(n){return '$'+(n>=1000?n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):n.toFixed(2));}
+function wearIdx(f){return f<0.07?0:f<0.15?1:f<0.38?2:f<0.45?3:4;}
+function randFloat(){return Math.min(0.9999,Math.max(0.0001,Math.random()));}
+function icon(name){if(name.includes('Gloves'))return '🧤';if(name.startsWith('★'))return '🔪';return '🔫';}
+function dispName(it){if(!it.st)return it.name;return it.name.startsWith('★')?'★ StatTrak™ '+it.name.slice(2):'StatTrak™ '+it.name;}
+function mk(def,f,st){
+  if(def.name.includes('Gloves'))st=false;
+  const w=wearIdx(f);
+  const price=r2(Math.max(0.03,def.base*WEARS[w].m*(st?1.4:1)));
+  return{id:S.nextId++,name:def.name,r:def.r,cid:def.cid,base:def.base,f:f,w:w,st:!!st,price:price};
+}
+function caseChances(c){
+  const ch=RCHANCE.slice();
+  for(let r=4;r>=1;r--){if(!c.pool[r].length){ch[r-1]+=ch[r];ch[r]=0;}}
+  return ch;
+}
+function rollDef(c,weights){
+  const ch=weights||caseChances(c);
+  const tot=ch.reduce((a,b)=>a+b,0);
+  let x=Math.random()*tot,acc=0,r=4;
+  for(let i=0;i<5;i++){acc+=ch[i];if(x<acc){r=i;break;}}
+  while(r>0&&!c.pool[r].length)r--;
+  return pick(c.pool[r]);
+}
+function rollItem(c){return mk(rollDef(c),randFloat(),Math.random()<0.1);}
+function addItem(it){if(S.inv.length>=MAXINV)return false;S.inv.push(it);invChanged();return true;}
+function removeItems(set){S.inv=S.inv.filter(i=>!set.has(i.id));invChanged();}
+function sellItems(ids){let tot=0;const set=new Set(ids);S.inv=S.inv.filter(it=>{if(set.has(it.id)){tot+=it.price*QUICK;return false;}return true;});S.balance+=tot;invChanged();return tot;}
+let invDirty=false;
+function invChanged(){invDirty=true;}
+function invTotal(){let s=0;for(const it of S.inv)s+=it.price;return s;}
+function splitName(n){const p=n.split(' | ');return[p[0],p[1]||''];}
+function skinCard(it,extra){
+  const [wp,sk]=splitName(dispName(it));
+  return `<div class="skin r${it.r}" data-id="${it.id}">${it.st?'<span class="stb">ST™</span>':''}<div class="sk-ico">${icon(it.name)}</div><div class="sk-w">${wp}</div><div class="sk-n">${sk}</div><div class="sk-f"><span>${WEARS[it.w].k}</span><span>${it.f.toFixed(4)}</span></div><div class="sk-p">${fmt(it.price)}</div>${extra||''}</div>`;
+}
+function tileHtml(def){const [wp,sk]=splitName(def.name);return `<div class="tile r${def.r}"><div class="t-ico">${icon(def.name)}</div><div class="t-w">${wp}</div><div class="t-n">${sk}</div></div>`;}
+function chipsHtml(list,active,attr){return list.map(([v,l,col])=>`<button class="chip ${String(v)===String(active)?'on':''}" data-${attr}="${v}" ${col?`style="--cc:${col}"`:''}>${l}</button>`).join('');}
+function rarChips(active,attr){return chipsHtml([[-1,t('invAll')]].concat([0,1,2,3,4].map(r=>[r,t('rar_'+r),RCOL[r]])),active,attr);}
+function fmtTime(s){return s<60?Math.max(1,Math.ceil(s))+' '+t('sec'):s<3600?Math.round(s/60)+' '+t('min'):t('forever');}
+function toast(msg,type){const d=document.createElement('div');d.className='toast '+(type||'');d.textContent=msg;$('toasts').appendChild(d);setTimeout(()=>d.remove(),3200);}
+function showModal(html){$('mgBox').innerHTML=html;$('mGeneric').classList.remove('hidden');}
+function closeModal(){$('mGeneric').classList.add('hidden');}
+$('mGeneric').addEventListener('click',e=>{if(e.target.id==='mGeneric')closeModal();});
+
+/* ====================== AUDIO (Web Audio API) ====================== */
+let AC=null,master=null;
+function audio(){
+  if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.connect(AC.destination);}
+  master.gain.value=S.settings.vol;
+  if(AC.state==='suspended')AC.resume();
+  return AC;
+}
+function tone(freq,dur,type,vol,delay,slideTo){
+  if(!S.settings.sound)return;
+  try{
+    const ac=audio();const o=ac.createOscillator(),g=ac.createGain();
+    const t0=ac.currentTime+(delay||0);
+    o.type=type||'sine';o.frequency.setValueAtTime(freq,t0);
+    if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t0+dur);
+    g.gain.setValueAtTime(vol||0.2,t0);g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+    o.connect(g);g.connect(master);o.start(t0);o.stop(t0+dur+0.03);
+  }catch(e){}
+}
+function bell(f,dur,vol,delay){
+  tone(f,dur,'sine',vol,delay);
+  tone(f*2.76,dur*0.55,'sine',vol*0.4,delay);
+  tone(f*5.4,dur*0.3,'sine',vol*0.18,delay);
+}
+const PACKS={
+  classic:{
+    click:()=>tone(620,0.06,'square',0.10,0,300),
+    crit:()=>{tone(900,0.08,'square',0.14);tone(1400,0.12,'square',0.14,0.06);},
+    tick:()=>tone(1500,0.025,'triangle',0.16),
+    win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,0.28,'sine',0.25,i*0.09)),
+    lose:()=>{tone(320,0.5,'sawtooth',0.18,0,70);tone(200,0.6,'sawtooth',0.14,0.15,50);},
+    buy:()=>{tone(880,0.08,'square',0.12);tone(1320,0.16,'square',0.12,0.08);},
+    roll:r=>{
+      if(r>=3){[392,494,587,784,988,1175].forEach((f,i)=>tone(f,0.4,'triangle',0.28,i*0.08));}
+      else if(r===2){[440,554,659,880].forEach((f,i)=>tone(f,0.3,'triangle',0.24,i*0.08));}
+      else if(r===1){tone(500,0.2,'triangle',0.2);tone(700,0.25,'triangle',0.2,0.1);}
+      else tone(420,0.2,'triangle',0.18);
+    }
+  },
+  retro:{
+    click:()=>tone(880,0.05,'square',0.09,0,1320),
+    crit:()=>[1047,1319,1568].forEach((f,i)=>tone(f,0.07,'square',0.12,i*0.055)),
+    tick:()=>tone(2000,0.02,'square',0.08),
+    win:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,0.12,'square',0.14,i*0.07)),
+    lose:()=>[440,370,311,247].forEach((f,i)=>tone(f,0.16,'square',0.14,i*0.12)),
+    buy:()=>{tone(1319,0.06,'square',0.11);tone(1760,0.1,'square',0.11,0.06);},
+    roll:r=>{const seq=r>=3?[659,784,988,1319,1568]:r===2?[523,659,784,1047]:r===1?[440,554,659]:[392,494];seq.forEach((f,i)=>tone(f,0.11,'square',0.13,i*0.07));}
+  },
+  crystal:{
+    click:()=>bell(1200,0.12,0.09),
+    crit:()=>{bell(1600,0.2,0.12);bell(2400,0.25,0.1,0.07);},
+    tick:()=>tone(2400,0.03,'sine',0.14),
+    win:()=>[784,988,1175,1568].forEach((f,i)=>bell(f,0.5,0.14,i*0.1)),
+    lose:()=>{bell(330,0.7,0.14);bell(247,0.9,0.14,0.18);},
+    buy:()=>{bell(1319,0.2,0.1);bell(1760,0.3,0.1,0.08);},
+    roll:r=>{const seq=r>=3?[523,659,784,1047,1319,1568]:r===2?[523,659,784,1047]:r===1?[587,784]:[523];seq.forEach((f,i)=>bell(f,0.45,0.13,i*0.09));}
+  },
+  synth:{
+    click:()=>tone(240,0.07,'sawtooth',0.09,0,120),
+    crit:()=>tone(300,0.18,'sawtooth',0.13,0,900),
+    tick:()=>tone(700,0.03,'sawtooth',0.07,0,500),
+    win:()=>[220,277,330,440,554].forEach((f,i)=>{tone(f,0.35,'sawtooth',0.1,i*0.08);tone(f*2,0.3,'triangle',0.1,i*0.08);}),
+    lose:()=>tone(400,0.9,'sawtooth',0.16,0,45),
+    buy:()=>{tone(330,0.1,'sawtooth',0.1,0,660);tone(660,0.15,'triangle',0.12,0.09);},
+    roll:r=>{const seq=r>=3?[165,220,277,330,440,554]:r===2?[220,277,330,440]:r===1?[196,247,294]:[165,208];seq.forEach((f,i)=>{tone(f,0.3,'sawtooth',0.1,i*0.08);tone(f*2,0.25,'triangle',0.08,i*0.08);});}
+  },
+  bells:{
+    click:()=>bell(1568,0.14,0.08),
+    crit:()=>{bell(2093,0.2,0.1);bell(2637,0.3,0.1,0.06);},
+    tick:()=>{tone(2637,0.04,'sine',0.12);tone(3520,0.03,'sine',0.06);},
+    win:()=>[659,784,988,1319,1568].forEach((f,i)=>bell(f,0.55,0.13,i*0.09)),
+    lose:()=>{bell(262,0.8,0.14);bell(196,1,0.14,0.2);},
+    buy:()=>{bell(1568,0.2,0.09);bell(2093,0.3,0.09,0.08);},
+    roll:r=>{const seq=r>=3?[523,659,784,988,1319,1568,2093]:r===2?[659,784,988,1319]:r===1?[784,988,1175]:[659,784];seq.forEach((f,i)=>bell(f,0.5,0.12,i*0.08));}
+  }
+};
+const SND={};
+['click','crit','tick','win','lose','buy','roll'].forEach(k=>{SND[k]=a=>{const p=PACKS[S.settings.pack]||PACKS.classic;p[k](a);};});
+function previewPack(id){
+  const p=PACKS[id];if(!p)return;
+  const was=S.settings.sound;S.settings.sound=true;
+  try{p.win();}catch(e){}
+  S.settings.sound=was;
+}
+
+/* ====================== SNOW ====================== */
+const snowCv=$('snow'),sctx=snowCv.getContext('2d');
+let flakes=[],snowOn=false,snowRaf=0,snowColor='#ffffff';
+function resizeSnow(){snowCv.width=window.innerWidth;snowCv.height=window.innerHeight;}
+function initFlakes(){
+  const n=Math.min(150,Math.floor(window.innerWidth/9)+30);flakes=[];
+  for(let i=0;i<n;i++)flakes.push({x:Math.random()*snowCv.width,y:Math.random()*snowCv.height,r:rnd(1,3.6),s:rnd(0.4,1.5),d:rnd(0,Math.PI*2)});
+}
+function snowLoop(){
+  if(!snowOn)return;
+  const W=snowCv.width,H=snowCv.height;
+  sctx.clearRect(0,0,W,H);sctx.fillStyle=snowColor;sctx.globalAlpha=0.85;
+  for(const f of flakes){
+    f.y+=f.s;f.d+=0.012;f.x+=Math.sin(f.d)*0.6;
+    if(f.y>H+6){f.y=-6;f.x=Math.random()*W;}
+    if(f.x>W+6)f.x=-6;if(f.x<-6)f.x=W+6;
+    sctx.beginPath();sctx.arc(f.x,f.y,f.r,0,Math.PI*2);sctx.fill();
+  }
+  sctx.globalAlpha=1;
+  snowRaf=requestAnimationFrame(snowLoop);
+}
+function setSnow(on){
+  snowOn=!!on;cancelAnimationFrame(snowRaf);
+  snowCv.style.display=snowOn?'block':'none';
+  if(snowOn){resizeSnow();initFlakes();snowLoop();}
+}
+window.addEventListener('resize',()=>{if(snowOn){resizeSnow();}});
+
+/* ====================== HEADER ====================== */
+function lvlInfo(xp){const lv=Math.floor(Math.sqrt(xp/40))+1;const cur=40*(lv-1)*(lv-1),next=40*lv*lv;return{lv:lv,p:(xp-cur)/(next-cur)};}
+function updateHeader(){
+  $('hBal').textContent=fmt(S.balance);
+  const li=lvlInfo(S.xp);$('hLvl').textContent=li.lv;$('hXp').style.width=(li.p*100).toFixed(1)+'%';
+  $('hInv').textContent=fmt(invTotal());
+  affordability();
+}
+let rolling=false;
+function affordability(){
+  document.querySelectorAll('[data-cost]').forEach(b=>{
+    const c=parseFloat(b.dataset.cost);
+    b.disabled=(S.balance+1e-9<c)||(rolling&&b.classList.contains('rollbtn'));
+  });
+}
+
+/* ====================== TABS ====================== */
+const TABS=['clicker','cases','upgrader','bots','market','contracts','inventory'];
+const TAB_ICON={clicker:'🖱️',cases:'📦',upgrader:'⬆️',bots:'🤖',market:'🏪',contracts:'📜',inventory:'🎒'};
+let tab='clicker';
+function buildTabs(){
+  $('tabs').innerHTML=TABS.map(k=>`<button class="tabbtn ${k===tab?'active':''}" data-tab="${k}">${TAB_ICON[k]} ${t('tab_'+k)}</button>`).join('');
+}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)showTab(b.dataset.tab);});
+function showTab(k){
+  tab=k;buildTabs();
+  TABS.forEach(x=>$('tab-'+x).classList.toggle('hidden',x!==k));
+  const skip=(k==='upgrader'&&upBusy)||(k==='cases'&&rolling);
+  if(!skip)RENDER[k]();
+  SND.click();updateHeader();
+}
+
+/* ====================== CLICKER ====================== */
+const UPS={
+  click:{max:300,cost:l=>r2(0.5*Math.pow(1.28,l))},
+  crit:{max:25,cost:l=>r2(1.0*Math.pow(1.4,l))},
+  mult:{max:40,cost:l=>r2(2.0*Math.pow(1.35,l))},
+  auto:{max:300,cost:l=>r2(1.5*Math.pow(1.3,l))}
+};
+const clickVal=()=>0.05+0.05*S.up.click;
+const critPct=()=>Math.min(50,2*S.up.crit);
+const critMult=()=>2+0.25*S.up.mult;
+const autoPS=()=>0.03*S.up.auto;
+function upVal(k,l){
+  if(k==='click')return fmt(0.05+0.05*l);
+  if(k==='crit')return Math.min(50,2*l)+'%';
+  if(k==='mult')return 'x'+(2+0.25*l).toFixed(2);
+  return fmt(0.03*l)+'/s';
+}
+function renderClicker(){
+  $('tab-clicker').innerHTML=`<div class="grid2">
+    <div class="card center"><h2>${t('tapZone')}</h2><p class="muted">${t('tapHint')}</p>
+      <div class="tapwrap" id="tapWrap"><button class="tap" id="tapBtn"><svg viewBox="0 0 100 100"><defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffcf6b"/><stop offset="1" stop-color="#c26a1b"/></linearGradient></defs><path d="M12 34 L50 18 L88 34 L88 72 L50 88 L12 72 Z" fill="url(#cg)" stroke="#fff3" stroke-width="2"/><path d="M12 34 L50 50 L88 34 M50 50 L50 88" fill="none" stroke="#0005" stroke-width="3"/><circle cx="50" cy="52" r="9" fill="#111" stroke="#ffd36b" stroke-width="2"/><text x="50" y="56" font-size="11" text-anchor="middle" fill="#ffd36b" font-weight="700">CS</text></svg></button></div>
+      <div class="tapinfo" id="tapInfo"></div>
+    </div>
+    <div class="card"><h2>${t('clickShop')}</h2><div id="clickShop"></div></div></div>`;
+  $('tapBtn').addEventListener('click',e=>{if(!registerClick(e))return;doClick(e);});
+  $('clickShop').addEventListener('click',e=>{const b=e.target.closest('[data-up]');if(b)buyUp(b.dataset.up);});
+  refreshClicker();
+}
+function refreshClicker(){
+  if(!$('tapInfo'))return;
+  $('tapInfo').innerHTML=`<div><small>${t('clickPower')}</small><b>${fmt(clickVal())}</b></div><div><small>${t('critChance')}</small><b>${critPct()}%</b></div><div><small>${t('critMult')}</small><b>x${critMult().toFixed(2)}</b></div><div><small>${t('autoIncome')}</small><b>${fmt(autoPS())}</b></div><div><small>${t('totalClicks')}</small><b>${S.clicks}</b></div>`;
+  $('clickShop').innerHTML=Object.keys(UPS).map(k=>{
+    const lv=S.up[k],u=UPS[k],mx=lv>=u.max;
+    return `<div class="shoprow"><div><b>${t('up_'+k)}</b><div class="muted">${t('up_'+k+'_d')}</div><div class="muted">${t('lvl')} ${lv}: ${upVal(k,lv)} → ${mx?'MAX':upVal(k,lv+1)}</div></div><button class="btn" data-up="${k}" ${mx?'disabled':`data-cost="${u.cost(lv)}"`}>${mx?'MAX':fmt(u.cost(lv))}</button></div>`;
+  }).join('');
+  affordability();
+}
+function buyUp(k){
+  const u=UPS[k],lv=S.up[k];if(lv>=u.max)return;
+  const c=u.cost(lv);
+  if(S.balance+1e-9<c){toast(t('noFunds'),'bad');return;}
+  S.balance-=c;S.up[k]++;SND.buy();refreshClicker();updateHeader();saveState();
+}
+function doClick(e){
+  let v=clickVal();const crit=Math.random()*100<critPct();
+  if(crit)v*=critMult();
+  S.balance+=v;S.earned+=v;S.clicks++;S.xp+=0.2;
+  crit?SND.crit():SND.click();
+  const wrap=$('tapWrap'),r=wrap.getBoundingClientRect();
+  let x=e.clientX-r.left,y=e.clientY-r.top;
+  if(!e.clientX&&!e.clientY){x=r.width/2;y=r.height/2;}
+  const fx=document.createElement('span');fx.className='fx'+(crit?' crit':'');fx.textContent='+'+fmt(v);
+  fx.style.left=(x-20)+'px';fx.style.top=(y-20)+'px';wrap.appendChild(fx);setTimeout(()=>fx.remove(),900);
+  if(S.clicks%10===0){const ci=$('tapInfo');if(ci){const bs=ci.querySelectorAll('b');if(bs[4])bs[4].textContent=S.clicks;}}
+  updateHeader();
+}
+
+/* ====================== ANTI-AUTOCLICKER ====================== */
+const clickTimes=[];let blocked=false;
+function registerClick(e){
+  if(blocked)return false;
+  if(e&&e.isTrusted===false){showCaptcha();return false;}
+  const now=performance.now();clickTimes.push(now);
+  if(clickTimes.length>15)clickTimes.shift();
+  if(clickTimes.length>=15){
+    const iv=[];for(let i=1;i<clickTimes.length;i++)iv.push(clickTimes[i]-clickTimes[i-1]);
+    const mean=iv.reduce((a,b)=>a+b,0)/iv.length;
+    const variance=iv.reduce((a,b)=>a+(b-mean)*(b-mean),0)/iv.length;
+    const cps=1000/Math.max(mean,0.001);
+    if(cps>18||variance<4){showCaptcha();return false;}
+  }
+  return true;
+}
+function showCaptcha(){
+  if(blocked)return;blocked=true;
+  $('mCaptcha').classList.remove('hidden');buildCaptcha();
+}
+function buildCaptcha(){
+  const a=$('capArena');a.innerHTML='';
+  const n=6,g=Math.floor(Math.random()*n),placed=[];
+  for(let i=0;i<n;i++){
+    let x,y,tries=0;
+    do{x=rnd(8,340-52);y=rnd(8,220-52);tries++;}while(tries<60&&placed.some(p=>Math.hypot(p[0]-x,p[1]-y)<56));
+    placed.push([x,y]);
+    const d=document.createElement('div');d.className='target '+(i===g?'good':'bad');
+    d.style.left=x+'px';d.style.top=y+'px';d.dataset.g=i===g?'1':'0';a.appendChild(d);
+  }
+}
+$('capArena').addEventListener('click',e=>{
+  const tg=e.target.closest('.target');if(!tg||!e.isTrusted)return;
+  if(tg.dataset.g==='1'){
+    blocked=false;clickTimes.length=0;$('mCaptcha').classList.add('hidden');toast(t('captchaOk'),'good');SND.win();
+  }else{toast(t('captchaFail'),'bad');SND.lose();buildCaptcha();}
+});
+
+/* ====================== LIVE TICKER ====================== */
+function pushDrop(nick,it,own){
+  const el=document.createElement('div');el.className='drop r'+it.r+(own?' own':'');
+  el.innerHTML=`<b>${nick}</b> ${t('dropped')} <span style="color:var(--rc)">${dispName(it)}</span> <i>${fmt(it.price)}</i>`;
+  const tr=$('tkTrack');tr.prepend(el);
+  while(tr.children.length>30)tr.lastChild.remove();
+}
+function fakeDrop(){
+  const c=pick(CASES);let def=rollDef(c);
+  if(def.r===0&&Math.random()<0.7)def=rollDef(c);
+  const it=mk(def,randFloat(),Math.random()<0.1);
+  pushDrop(pick(NICKS)+Math.floor(Math.random()*99),it,false);
+}
+function scheduleFake(){fakeDrop();setTimeout(scheduleFake,rnd(2500,6000));}
+
+/* ====================== CASES ====================== */
+let curCase=null;
+function renderCases(){curCase?renderCaseView():renderCaseGrid();}
+function renderCaseGrid(){
+  $('tab-cases').innerHTML=`<div class="card"><h2>${t('casesTitle')}</h2><div class="cgrid">${CASES.map(c=>`<div class="ccard" data-case="${c.id}" style="--c1:${c.c1};--c2:${c.c2}"><div class="ci">${c.icon}</div><h3>${c.name}</h3><div class="cp">${fmt(c.price)}</div></div>`).join('')}</div></div>`;
+  $('tab-cases').querySelector('.cgrid').onclick=e=>{const c=e.target.closest('[data-case]');if(c){curCase=c.dataset.case;SND.click();renderCaseView();}};
+}
+const TW=150;
+function renderCaseView(){
+  const c=getCase(curCase),ch=caseChances(c);
+  let groups='';
+  for(let r=4;r>=0;r--){
+    if(!c.pool[r].length)continue;
+    const per=ch[r]/c.pool[r].length;
+    groups+=`<div class="rgroup r${r}"><h3>${t('rar_'+r)} — ${ch[r].toFixed(2)}%</h3><div class="grid skins small" style="max-height:none">${c.pool[r].map(d=>{const [wp,sk]=splitName(d.name);return `<div class="skin mini r${r}"><div class="sk-ico">${icon(d.name)}</div><div class="sk-w">${wp}</div><div class="sk-n">${sk}</div><div class="sk-p">${fmt(d.base)}</div><div class="sk-f"><span>${t('chance')}</span><span>${per.toFixed(3)}%</span></div></div>`;}).join('')}</div></div>`;
+  }
+  $('tab-cases').innerHTML=`<div class="card"><div class="toolbar"><button class="btn sec" id="cvBack">${t('back')}</button><h2 style="margin:0">${c.icon} ${c.name}</h2><span style="margin-left:auto" class="muted">${t('quickNote')}</span></div>
+    <div class="roul" id="roul"><div class="rtrack" id="rTrack"></div></div>
+    <div class="toolbar" style="justify-content:center"><button class="btn big rollbtn" id="cvOpen" data-cost="${c.price}">${t('open')} ${fmt(c.price)}</button><button class="btn big sec rollbtn" id="cvFast" data-cost="${c.price}">⚡ ${t('fastOpen')}</button></div>
+    <h2>${t('contents')}</h2>${groups}</div>`;
+  $('cvBack').onclick=()=>{if(rolling)return;curCase=null;renderCaseGrid();};
+  $('cvOpen').onclick=()=>openCase(false);
+  $('cvFast').onclick=()=>openCase(true);
+  const tr=$('rTrack'),cw=$('roul').clientWidth||800;
+  let h='';for(let i=0;i<40;i++)h+=tileHtml(rollDef(c));
+  tr.innerHTML=h;tr.style.transform=`translateX(${-(20*TW+TW/2-cw/2)}px)`;
+  affordability();
+}
+function openCase(fast){
+  if(rolling)return;
+  const c=getCase(curCase);
+  if(S.balance+1e-9<c.price){toast(t('noFunds'),'bad');return;}
+  S.balance-=c.price;
+  const def=rollDef(c);
+  const it=mk(def,randFloat(),Math.random()<0.1);
+  updateHeader();
+  if(fast){finishOpen(it,c);return;}
+  rolling=true;affordability();
+  const tr=$('rTrack'),roul=$('roul'),cw=roul.clientWidth;
+  const N=60,WI=50;let h='';
+  for(let i=0;i<N;i++)h+=tileHtml(i===WI?def:rollDef(c));
+  tr.style.transform='translateX(0px)';tr.innerHTML=h;
+  const target=WI*TW+TW/2+rnd(-0.38,0.38)*TW-cw/2;
+  const dur=6500,start=performance.now();let lastIdx=-1,lastTick=0;
+  function step(now){
+    const p=Math.min(1,(now-start)/dur),e=1-Math.pow(1-p,4),pos=target*e;
+    tr.style.transform=`translateX(${-pos}px)`;
+    const idx=Math.floor((pos+cw/2)/TW);
+    if(idx!==lastIdx){lastIdx=idx;if(now-lastTick>28){SND.tick();lastTick=now;}}
+    if(p<1)requestAnimationFrame(step);
+    else{const w=tr.children[WI];if(w)w.classList.add('win');setTimeout(()=>{rolling=false;affordability();finishOpen(it,c);},450);}
+  }
+  requestAnimationFrame(step);
+}
+function finishOpen(it,c){
+  const stored=addItem(it);
+  let soldAuto=false;
+  if(!stored){S.balance+=it.price*QUICK;soldAuto=true;toast(t('invFull'),'bad');}
+  S.opened++;S.xp+=10;
+  SND.roll(it.r);
+  if(it.r>=1)pushDrop(t('you'),it,true);
+  saveState();updateHeader();
+  showModal(`<div class="res r${it.r}"><h2 style="color:var(--rc)">${t('openedHint')}</h2>${skinCard(it)}<div style="color:var(--rc);font-weight:700">${t('rar_'+it.r)}</div><div class="muted">${t('wear_'+it.w)} · ${t('float')} ${it.f.toFixed(4)}</div><div class="btns">${soldAuto?'':`<button class="btn" id="resSell">${t('sellFor',fmt(it.price*QUICK))}</button>`}<button class="btn sec" id="resOk">${t('ok')}</button></div></div>`);
+  $('resOk').onclick=closeModal;
+  const sb=$('resSell');
+  if(sb)sb.onclick=()=>{if(S.inv.some(i=>i.id===it.id)){sellItems([it.id]);SND.buy();updateHeader();saveState();}closeModal();};
+}
+
+/* ====================== UPGRADER ====================== */
+let upSel=new Set(),upBal=0,upMult=2,upRar=-1,upTarget=null,upBusy=false,upAngle=0,upLast=null;
+function upStake(){let s=upBal;for(const it of S.inv)if(upSel.has(it.id))s+=it.price;return s;}
+const upChanceFor=(stake,d)=>Math.min(75,stake/d.base*95);
+function renderUpgrader(){
+  $('tab-upgrader').innerHTML=`<div class="uplayout">
+  <div class="card"><h2>${t('upYour')}</h2><div class="grid skins small" id="upInv"></div>
+    <div class="balbox"><label>${t('upAddBal')}: <b id="upBalVal">$0.00</b></label><input type="range" id="upSlider" min="0" max="0" step="0.01" value="0">
+    <div class="chips" id="upBalChips"><button class="chip" data-p="0">0%</button><button class="chip" data-p="25">25%</button><button class="chip" data-p="50">50%</button><button class="chip" data-p="100">100%</button></div></div></div>
+  <div class="card center"><h2>${t('upGo')}</h2><div class="tbox" id="upTargetBox"></div>
+    <div class="wheelwrap"><div class="wheel" id="wheel"><div class="hand" id="hand" style="transform:rotate(${upAngle}deg)"></div><div class="wheel-in"><div id="wChance">—</div><small id="wInfo"></small></div></div></div>
+    <div id="upStakeInfo" class="muted"></div><div id="upWarn" class="muted"></div><br><button class="btn big" id="upBtn">${t('upGo')}</button><div id="upRes"></div></div>
+  <div class="card"><h2>${t('upTargets')}</h2><div class="chips" id="upMultChips"></div><div class="chips" id="upRarChips"></div><div class="grid skins small" id="upTargets"></div></div></div>`;
+  $('upInv').onclick=e=>{
+    if(upBusy)return;const c=e.target.closest('.skin[data-id]');if(!c)return;
+    const id=+c.dataset.id;upSel.has(id)?upSel.delete(id):upSel.add(id);c.classList.toggle('sel',upSel.has(id));SND.click();updateUpgrader();
+  };
+  $('upSlider').oninput=e=>{if(upBusy)return;upBal=parseFloat(e.target.value)||0;updateUpgrader();};
+  $('upBalChips').onclick=e=>{const b=e.target.closest('[data-p]');if(!b||upBusy)return;upBal=Math.floor(S.balance*parseFloat(b.dataset.p))/100;$('upSlider').value=upBal;updateUpgrader();};
+  $('upMultChips').onclick=e=>{const b=e.target.closest('[data-m]');if(!b||upBusy)return;upMult=parseFloat(b.dataset.m);updateUpgrader();};
+  $('upRarChips').onclick=e=>{const b=e.target.closest('[data-r]');if(!b||upBusy)return;upRar=parseInt(b.dataset.r);updateUpgrader();};
+  $('upTargets').onclick=e=>{const c=e.target.closest('[data-t]');if(!c||upBusy)return;upTarget=c.dataset.t;SND.click();updateUpgrader();};
+  $('upBtn').onclick=doUpgrade;
+  renderUpInv();updateUpgrader();
+}
+function renderUpInv(){
+  const g=$('upInv');if(!g)return;
+  upSel=new Set([...upSel].filter(id=>S.inv.some(i=>i.id===id)));
+  const items=S.inv.slice().sort((a,b)=>b.price-a.price).slice(0,200);
+  g.innerHTML=items.length?items.map(it=>skinCard(it).replace('class="skin ',`class="skin ${upSel.has(it.id)?'sel ':''}`)).join(''):`<div class="muted">${t('invEmpty')}</div>`;
+  const sl=$('upSlider');sl.max=Math.floor(S.balance*100)/100;
+  if(upBal>parseFloat(sl.max)){upBal=parseFloat(sl.max);}
+  sl.value=upBal;
+}
+function updateUpgrader(){
+  if(!$('upSlider'))return;
+  const stake=upStake();
+  $('upBalVal').textContent=fmt(upBal);
+  $('upMultChips').innerHTML=chipsHtml([[0,t('upAny')],[1.5,'x1.5'],[2,'x2'],[5,'x5'],[10,'x10'],[20,'x20']],upMult,'m');
+  $('upRarChips').innerHTML=rarChips(upRar,'r');
+  let cands=[];
+  if(stake>0){
+    cands=ALL.filter(d=>{const raw=stake/d.base*95;return raw>=1&&d.base>stake&&(upMult===0||d.base>=stake*upMult)&&(upRar<0||d.r===upRar);}).sort((a,b)=>a.base-b.base).slice(0,80);
+  }
+  $('upTargets').innerHTML=stake<=0?`<div class="muted">${t('upNoStake')}</div>`:cands.length?cands.map(d=>{
+    const [wp,sk]=splitName(d.name);
+    return `<div class="skin small r${d.r} ${upTarget===d.name?'sel':''}" data-t="${d.name}"><div class="sk-ico">${icon(d.name)}</div><div class="sk-w">${wp}</div><div class="sk-n">${sk}</div><div class="sk-p">${fmt(d.base)}</div><div class="chbadge">${upChanceFor(stake,d).toFixed(1)}%</div></div>`;
+  }).join(''):`<div class="muted">${t('upNoTargets')}</div>`;
+  const d=upTarget?ALLMAP[upTarget]:null;
+  let chance=0,valid=false;
+  if(d&&stake>0){const raw=stake/d.base*95;valid=d.base>stake&&raw>=1;chance=upChanceFor(stake,d);}
+  /* what the wheel shows: current selection, or the last attempt (so the chance never disappears) */
+  let shown=null;
+  if(upBusy&&upLast)shown=upLast;
+  else if(valid)shown={name:d.name,chance:chance,stake:stake};
+  else if(upLast&&stake<=0&&!d)shown=upLast;
+  const sd=shown?ALLMAP[shown.name]:null;
+  const boxD=sd||d;
+  if(boxD){const [wp,sk]=splitName(boxD.name);$('upTargetBox').innerHTML=`<div class="skin r${boxD.r}" style="cursor:default"><div class="sk-ico">${icon(boxD.name)}</div><div class="sk-w">${wp}</div><div class="sk-n">${sk}</div><div class="sk-p">${fmt(boxD.base)}</div></div>`;}
+  else $('upTargetBox').innerHTML=`<div class="muted">${t('upSelectTarget')}</div>`;
+  const deg=shown?shown.chance*3.6:0;
+  $('wheel').style.background=`conic-gradient(var(--good) 0deg ${deg}deg,#3a1f27 ${deg}deg 360deg)`;
+  $('wChance').textContent=shown?shown.chance.toFixed(1)+'%':'—';
+  $('wInfo').textContent=t('upChance');
+  $('upStakeInfo').textContent=shown&&sd?`${t('upStake')}: ${fmt(shown.stake)} → ${fmt(sd.base)}`:`${t('upStake')}: ${fmt(stake)}${d?' → '+fmt(d.base):''}`;
+  $('upWarn').textContent=(d&&stake>0&&!valid&&chance<1)?t('upMinChance'):'';
+  $('upBtn').disabled=upBusy||!valid;
+}
+function handAngle(h){
+  const m=getComputedStyle(h).transform;if(!m||m==='none')return 0;
+  const v=m.match(/matrix\((.+)\)/);if(!v)return 0;
+  const p=v[1].split(',').map(Number);return(Math.atan2(p[1],p[0])*180/Math.PI+360)%360;
+}
+function doUpgrade(){
+  if(upBusy)return;
+  const d=upTarget?ALLMAP[upTarget]:null;const stake=upStake();
+  if(!d||stake<=0||d.base<=stake||stake/d.base*95<1)return;
+  if(upBal>S.balance+1e-9){toast(t('noFunds'),'bad');return;}
+  const chance=upChanceFor(stake,d);
+  upBusy=true;
+  upLast={name:d.name,chance:chance,stake:stake};
+  S.balance-=upBal;
+  const ids=new Set(upSel);removeItems(ids);
+  upSel=new Set();upBal=0;
+  updateHeader();
+  renderUpInv();
+  $('upRes').textContent='';
+  const win=Math.random()*100<chance;
+  const gA=chance*3.6;
+  let L;
+  if(win)L=rnd(gA*0.04,gA*0.96);else L=rnd(gA+(360-gA)*0.04,360-(360-gA)*0.04);
+  const hand=$('hand');
+  hand.style.transition='none';hand.style.transform=`rotate(${upAngle}deg)`;void hand.offsetWidth;
+  const delta=((L-upAngle)+360)%360;
+  const total=upAngle+360*6+delta;
+  const dur=5000;
+  hand.style.transition=`transform ${dur}ms cubic-bezier(.15,.65,.1,1)`;
+  hand.style.transform=`rotate(${total}deg)`;
+  updateUpgrader();
+  const t0=performance.now();let lastB=-1;
+  (function loop(now){
+    const a=handAngle(hand),b=Math.floor(a/12);
+    if(b!==lastB){lastB=b;SND.tick();}
+    if(now-t0<dur)requestAnimationFrame(loop);
+  })(t0);
+  setTimeout(()=>{
+    upAngle=L;
+    S.xp+=15;
+    let msg;
+    if(win){
+      const it=mk(d,rnd(0.16,0.37),false);
+      if(!addItem(it)){S.balance+=it.price*QUICK;toast(t('invFull'),'bad');}
+      SND.win();
+      if(it.r>=2)pushDrop(t('you'),it,true);
+      msg=t('upWin',dispName(it));
+      toast(msg,'good');
+      showModal(`<div class="res r${it.r}"><h2 style="color:var(--good)">${msg}</h2>${skinCard(it)}<div class="btns"><button class="btn" id="resOk">${t('ok')}</button></div></div>`);
+      $('resOk').onclick=closeModal;
+    }else{SND.lose();msg=t('upLose');toast(msg,'bad');}
+    upTarget=null;upBusy=false;saveState();updateHeader();
+    if($('upSlider')){
+      renderUpInv();updateUpgrader();
+      $('upRes').textContent=msg;$('upRes').style.color=win?'var(--good)':'var(--bad)';
+    }
+  },dur+150);
+}
+
+/* ====================== BOTS ====================== */
+const botIv=l=>Math.max(0.25,5*Math.pow(0.82,l));
+const botUpCost=l=>r2(15*Math.pow(1.7,l));
+const BOT_MAX=20;
+let botLogs=[];
+function renderBots(){
+  const cards=S.bots.map((b,i)=>{
+    const mx=b.lvl>=BOT_MAX;
+    return `<div class="bot" data-i="${i}"><h3>${t('botN',i+1)} <span class="dot ${b.on?'on':''}"></span></h3>
+    <label class="muted">${t('botCase')}</label>
+    <select data-f="case" data-i="${i}">${CASES.map(c=>`<option value="${c.id}" ${c.id===b.case?'selected':''}>${c.name} (${fmt(c.price)})</option>`).join('')}</select>
+    <div>${t('botSpeed')}: ${t('lvl')} ${b.lvl} · ${t('botInterval',botIv(b.lvl).toFixed(2))}</div>
+    <button class="btn sec" data-bup="${i}" ${mx?'disabled':`data-cost="${botUpCost(b.lvl)}"`}>${mx?t('botMax'):t('botUpgrade')+' '+fmt(botUpCost(b.lvl))}</button>
+    <label class="muted">${t('botAutosell')} <input type="number" min="0" step="0.1" value="${b.sell}" data-f="sell" data-i="${i}" style="width:90px"></label>
+    <button class="btn ${b.on?'bad':''}" data-btog="${i}">${b.on?t('botOn'):t('botOff')}</button>
+    <div class="prog"><i id="bp${i}"></i></div></div>`;
+  }).join('');
+  const nextCost=S.slots<5?SLOT_COSTS[S.slots]:0;
+  $('tab-bots').innerHTML=`<div class="card"><div class="toolbar"><h2 style="margin:0">${t('botsTitle')}</h2><span class="muted">${t('botSlots',S.slots)}</span>${S.slots<5?`<button class="btn" id="buySlot" data-cost="${nextCost}">${t('buySlot',fmt(nextCost))}</button>`:''}</div>
+  ${S.slots?`<div class="botsgrid" id="botsRoot">${cards}</div>`:`<p class="muted" style="margin:14px 0">${t('botEmpty')}</p><div id="botsRoot"></div>`}
+  <h2>${t('botLog')}</h2><div id="botLog">${botLogs.join('')}</div></div>`;
+  const bs=$('buySlot');
+  if(bs)bs.onclick=()=>{
+    const c=SLOT_COSTS[S.slots];if(S.balance+1e-9<c){toast(t('noFunds'),'bad');return;}
+    S.balance-=c;S.slots++;S.bots.push({case:'revolution',lvl:0,on:false,sell:0,acc:0});SND.buy();saveState();updateHeader();renderBots();
+  };
+  const root=$('botsRoot');
+  root.onclick=e=>{
+    const up=e.target.closest('[data-bup]');
+    if(up){const i=+up.dataset.bup,b=S.bots[i];const c=botUpCost(b.lvl);if(b.lvl>=BOT_MAX)return;if(S.balance+1e-9<c){toast(t('noFunds'),'bad');return;}S.balance-=c;b.lvl++;SND.buy();saveState();updateHeader();renderBots();return;}
+    const tg=e.target.closest('[data-btog]');
+    if(tg){const b=S.bots[+tg.dataset.btog];b.on=!b.on;b.acc=0;SND.click();saveState();renderBots();}
+  };
+  root.onchange=e=>{
+    const el=e.target;if(!el.dataset.f)return;const b=S.bots[+el.dataset.i];
+    if(el.dataset.f==='case'){b.case=el.value;b.acc=0;}
+    if(el.dataset.f==='sell'){b.sell=Math.max(0,parseFloat(el.value)||0);}
+    saveState();
+  };
+  updateHeader();
+}
+function pushBotLog(html){
+  botLogs.unshift(html);if(botLogs.length>60)botLogs.length=60;
+  const el=$('botLog');
+  if(tab==='bots'&&el){el.insertAdjacentHTML('afterbegin',html);while(el.children.length>60)el.lastChild.remove();}
+}
+function botsTick(dt){
+  S.bots.forEach((b,i)=>{
+    if(b.on){
+      const c=getCase(b.case),iv=botIv(b.lvl);
+      b.acc+=dt;
+      if(b.acc>=iv){
+        if(S.balance+1e-9<c.price){
+          b.acc=iv;
+          if(!b.warn){b.warn=true;pushBotLog(`<div class="logline"><span class="lt">${new Date().toLocaleTimeString()}</span> <b>${t('botN',i+1)}</b> ${t('botNoFunds')}</div>`);}
+        }else{
+          b.acc=Math.max(0,b.acc-iv);b.warn=false;
+          S.balance-=c.price;
+          const it=rollItem(c);S.opened++;S.xp+=2;
+          let sold=false;
+          if(it.price<b.sell||S.inv.length>=MAXINV){S.balance+=it.price*QUICK;sold=true;}
+          else addItem(it);
+          pushBotLog(`<div class="logline r${it.r}"><span class="lt">${new Date().toLocaleTimeString()}</span> <b>${t('botN',i+1)}</b> ${c.name}: <span style="color:var(--rc)">${dispName(it)}</span> (${WEARS[it.w].k} ${it.f.toFixed(4)}) <b>${fmt(it.price)}</b> ${sold?`<em>[${t('botSold')} +${fmt(it.price*QUICK)}]</em>`:''}</div>`);
+          if(it.r>=2)pushDrop(t('botN',i+1),it,true);
+        }
+      }
+    }
+    if(tab==='bots'){const e=$('bp'+i);if(e)e.style.width=b.on?Math.min(100,b.acc/botIv(b.lvl)*100)+'%':'0%';}
+  });
+}
+
+/* ====================== MARKET ====================== */
+let mkWear=-1,mkSel=null,mkRefreshT=0;
+const MKW=[50,25,15,8,2];
+function genListing(){
+  const c=pick(CASES);
+  const def=rollDef(c,MKW);
+  const w=Math.floor(Math.random()*5);
+  const W=WEARS[w];
+  const f=Math.min(0.9999,Math.max(0.0001,rnd(W.lo,W.hi-0.0001)));
+  const it=mk(def,f,Math.random()<0.1);
+  return{id:S.nextId++,nick:pick(NICKS)+Math.floor(Math.random()*99),item:it,price:r2(Math.max(0.01,it.price*rnd(0.8,1.25)))};
+}
+function fillMarket(){while(S.market.length<20)S.market.push(genListing());}
+function rotateMarket(n){
+  for(let i=0;i<n&&S.market.length>0;i++)S.market.splice(Math.floor(Math.random()*S.market.length),1);
+  fillMarket();
+  if(tab==='market')renderListings();
+}
+function sellProb(ratio){return Math.min(0.5,0.5*Math.exp(-10.6*(ratio-0.8)));}
+function renderMarket(){
+  $('tab-market').innerHTML=`<div class="grid2">
+  <div class="card"><h2>${t('mkBuy')}</h2>
+    <div class="toolbar"><div class="chips" id="mkChips"></div><button class="btn sec" id="mkRef">${t('mkRefresh')}</button><button class="btn" id="mkQuick">⚡ ${t('mkQuick')}</button></div>
+    <div class="scroll" id="mkList"></div></div>
+  <div class="card"><h2>${t('mkSell')}</h2><div class="muted" style="margin-bottom:8px">${t('mkFee')}: ${FEE*100}% · ${t('quickNote')}</div>
+    <div class="grid skins small" id="mkInv" style="max-height:300px"></div>
+    <div style="margin-top:12px"><div id="mkSelInfo" class="muted">${t('mkNoItem')}</div>
+    <div class="toolbar" style="margin-top:8px"><label>${t('mkPrice')} <input type="number" id="mkPriceIn" min="0.01" step="0.01" style="width:110px"></label><button class="btn" id="mkListBtn">${t('mkList')}</button></div>
+    <div id="mkHint" class="muted"></div></div>
+    <h2 style="margin-top:16px">${t('mkMyListings')}</h2><div id="mkMy"></div></div></div>`;
+  $('mkChips').onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;mkWear=parseInt(b.dataset.w);renderListings();};
+  $('mkRef').onclick=()=>{rotateMarket(10);SND.click();};
+  $('mkQuick').onclick=quickBuy;
+  $('mkList').onclick=e=>{const b=e.target.closest('[data-buy]');if(b)buyListing(+b.dataset.buy);};
+  $('mkInv').onclick=e=>{
+    const c=e.target.closest('.skin[data-id]');if(!c)return;
+    mkSel=+c.dataset.id;const it=S.inv.find(i=>i.id===mkSel);
+    if(it)$('mkPriceIn').value=it.price.toFixed(2);
+    $('mkInv').querySelectorAll('.skin').forEach(x=>x.classList.toggle('sel',+x.dataset.id===mkSel));
+    SND.click();updateMkHint();
+  };
+  $('mkPriceIn').oninput=updateMkHint;
+  $('mkListBtn').onclick=listItem;
+  $('mkMy').onclick=e=>{const b=e.target.closest('[data-cancel]');if(!b)return;cancelListing(+b.dataset.cancel);};
+  renderListings();renderMkInv();renderMyListings();updateMkHint();
+}
+function renderListings(){
+  const el=$('mkList');if(!el)return;
+  $('mkChips').innerHTML=chipsHtml([[-1,t('mkAll')]].concat(WEARS.map((w,i)=>[i,w.k])),mkWear,'w');
+  const ls=S.market.filter(L=>mkWear<0||L.item.w===mkWear).sort((a,b)=>a.price/a.item.price-b.price/b.item.price);
+  el.innerHTML=ls.length?ls.map(L=>{
+    const d=(L.price/L.item.price-1)*100;
+    return `<div class="listing">${skinCard(L.item)}<div><div class="muted">${t('mkSeller')}: <b>${L.nick}</b></div><div class="muted">${t('wear_'+L.item.w)}</div><div>${t('mkMarket')}: ${fmt(L.item.price)}</div><div class="diff ${d<0?'neg':'pos'}"><b>${d>0?'+':''}${d.toFixed(1)}%</b></div></div><div style="text-align:right"><div style="font-weight:700;font-size:16px;margin-bottom:6px">${fmt(L.price)}</div><button class="btn" data-buy="${L.id}" data-cost="${L.price}">${t('mkBuyBtn')}</button></div></div>`;
+  }).join(''):`<div class="muted">${t('mkNone')}</div>`;
+  affordability();
+}
+function buyListing(id){
+  const idx=S.market.findIndex(L=>L.id===id);if(idx<0)return;
+  const L=S.market[idx];
+  if(S.balance+1e-9<L.price){toast(t('noFunds'),'bad');return;}
+  if(S.inv.length>=MAXINV){toast(t('invFull'),'bad');return;}
+  S.balance-=L.price;S.market.splice(idx,1);
+  const it=Object.assign({},L.item,{id:S.nextId++});
+  addItem(it);S.xp+=3;SND.buy();
+  toast(t('mkBought',dispName(it)),'good');
+  S.market.push(genListing());
+  renderListings();renderMkInv();updateHeader();saveState();
+}
+function quickBuy(){
+  const ls=S.market.filter(L=>(mkWear<0||L.item.w===mkWear)&&S.balance+1e-9>=L.price).sort((a,b)=>a.price/a.item.price-b.price/b.item.price);
+  if(!ls.length){toast(t('noFunds'),'bad');return;}
+  buyListing(ls[0].id);
+}
+function renderMkInv(){
+  const g=$('mkInv');if(!g)return;
+  if(mkSel&&!S.inv.some(i=>i.id===mkSel))mkSel=null;
+  const items=S.inv.slice().sort((a,b)=>b.price-a.price).slice(0,200);
+  g.innerHTML=items.length?items.map(it=>skinCard(it).replace('class="skin ',`class="skin ${it.id===mkSel?'sel ':''}`)).join(''):`<div class="muted">${t('invEmpty')}</div>`;
+}
+function updateMkHint(){
+  const it=mkSel?S.inv.find(i=>i.id===mkSel):null;
+  if(!$('mkHint'))return;
+  if(!it){$('mkSelInfo').textContent=t('mkNoItem');$('mkHint').textContent='';return;}
+  $('mkSelInfo').textContent=dispName(it)+' — '+t('mkMarket')+' '+fmt(it.price);
+  const p=parseFloat($('mkPriceIn').value)||0;
+  if(p<=0){$('mkHint').textContent='';return;}
+  const pr=sellProb(p/it.price);
+  $('mkHint').innerHTML=`${t('mkExpected',fmtTime(1/Math.max(pr,1e-9)))}<br>${t('mkNet',FEE*100,fmt(p*(1-FEE)))}`;
+}
+function listItem(){
+  const it=mkSel?S.inv.find(i=>i.id===mkSel):null;if(!it)return;
+  const p=r2(parseFloat($('mkPriceIn').value)||0);if(p<=0)return;
+  removeItems(new Set([it.id]));
+  S.listings.push({id:S.nextId++,item:it,price:p});
+  mkSel=null;SND.click();toast(t('mkListed'),'good');
+  renderMkInv();renderMyListings();updateMkHint();updateHeader();saveState();
+}
+function cancelListing(id){
+  const i=S.listings.findIndex(L=>L.id===id);if(i<0)return;
+  const L=S.listings.splice(i,1)[0];S.inv.push(L.item);invChanged();
+  renderMkInv();renderMyListings();updateHeader();saveState();
+}
+function renderMyListings(){
+  const el=$('mkMy');if(!el)return;
+  el.innerHTML=S.listings.length?S.listings.map(L=>`<div class="mylist"><div><b style="color:${RCOL[L.item.r]}">${dispName(L.item)}</b><div class="muted">${WEARS[L.item.w].k} · ${t('mkMarket')} ${fmt(L.item.price)} · ${(L.price/L.item.price*100).toFixed(0)}%</div></div><div><b>${fmt(L.price)}</b> <button class="btn sec" data-cancel="${L.id}">${t('mkCancel')}</button></div></div>`).join(''):`<div class="muted">${t('mkNone')}</div>`;
+}
+function marketTick(dt){
+  let changed=false;
+  for(let i=S.listings.length-1;i>=0;i--){
+    const L=S.listings[i];const p=sellProb(L.price/L.item.price);
+    if(Math.random()<1-Math.exp(-p*dt)){
+      const gain=r2(L.price*(1-FEE));S.balance+=gain;S.listings.splice(i,1);S.xp+=3;
+      toast(t('mkSoldMsg',dispName(L.item),fmt(gain)),'good');SND.buy();changed=true;
+    }
+  }
+  mkRefreshT+=dt;if(mkRefreshT>=30){mkRefreshT=0;rotateMarket(3);}
+  if(changed){saveState();if(tab==='market')renderMyListings();}
+}
+
+/* ====================== CONTRACTS ====================== */
+let ctSel=[];
+function renderContracts(){
+  $('tab-contracts').innerHTML=`<div class="grid2"><div class="card"><h2>${t('ctTitle')}</h2><p class="muted" style="margin-bottom:10px">${t('ctDesc')}</p><div class="grid skins small" id="ctInv"></div></div>
+  <div class="card center"><h2>${t('ctSign')}</h2><div class="ctslots" id="ctSlots"></div><div id="ctInfo" class="muted" style="margin-bottom:12px"></div><button class="btn big" id="ctBtn"></button></div></div>`;
+  $('ctInv').onclick=e=>{
+    const c=e.target.closest('.skin[data-id]');if(!c)return;const id=+c.dataset.id;
+    const i=ctSel.indexOf(id);
+    if(i>=0)ctSel.splice(i,1);else if(ctSel.length<10)ctSel.push(id);
+    SND.click();renderCtInv();updateCt();
+  };
+  $('ctBtn').onclick=signContract;
+  renderCtInv();updateCt();
+}
+function renderCtInv(){
+  const g=$('ctInv');if(!g)return;
+  ctSel=ctSel.filter(id=>S.inv.some(i=>i.id===id));
+  const first=ctSel.length?S.inv.find(i=>i.id===ctSel[0]):null;
+  const lock=first?first.r:-1;
+  const items=S.inv.filter(i=>i.r<4&&(lock<0||i.r===lock)).sort((a,b)=>a.price-b.price).slice(0,300);
+  g.innerHTML=items.length?items.map(it=>skinCard(it).replace('class="skin ',`class="skin ${ctSel.includes(it.id)?'sel ':''}`)).join(''):`<div class="muted">${t('invEmpty')}</div>`;
+}
+function updateCt(){
+  if(!$('ctSlots'))return;
+  const sel=ctSel.map(id=>S.inv.find(i=>i.id===id)).filter(Boolean);
+  let h='';
+  for(let i=0;i<10;i++){const it=sel[i];h+=it?`<div class="cslot r${it.r}" title="${dispName(it)}">${icon(it.name)}</div>`:`<div class="cslot"></div>`;}
+  $('ctSlots').innerHTML=h;
+  if(sel.length){const val=sel.reduce((a,b)=>a+b.price,0);$('ctInfo').textContent=t('ctOutRarity',t('rar_'+(sel[0].r+1)),fmt(val));}
+  else $('ctInfo').textContent=t('ctPick');
+  const b=$('ctBtn');b.disabled=sel.length!==10;b.textContent=sel.length===10?t('ctSign'):t('ctNeed',sel.length);
+}
+function signContract(){
+  const sel=ctSel.map(id=>S.inv.find(i=>i.id===id)).filter(Boolean);
+  if(sel.length!==10)return;
+  const r=sel[0].r;if(r>=4||sel.some(i=>i.r!==r))return;
+  const cnt={};sel.forEach(i=>cnt[i.cid]=(cnt[i.cid]||0)+1);
+  let pool=[];
+  Object.keys(cnt).forEach(cid=>{const c=getCase(cid);if(c)c.pool[r+1].forEach(d=>pool.push({d:d,w:cnt[cid]}));});
+  if(!pool.length)ALL.filter(d=>d.r===r+1).forEach(d=>pool.push({d:d,w:1}));
+  const tot=pool.reduce((a,b)=>a+b.w,0);let x=Math.random()*tot,chosen=pool[0].d;
+  for(const p of pool){x-=p.w;if(x<=0){chosen=p.d;break;}}
+  const avgF=sel.reduce((a,b)=>a+b.f,0)/10;
+  const allST=sel.every(i=>i.st);
+  removeItems(new Set(sel.map(i=>i.id)));
+  const it=mk(chosen,Math.min(0.9999,Math.max(0.0001,avgF)),allST);
+  if(!addItem(it)){S.balance+=it.price*QUICK;toast(t('invFull'),'bad');}
+  ctSel=[];S.xp+=20;SND.roll(it.r);if(it.r>=2)pushDrop(t('you'),it,true);
+  saveState();updateHeader();
+  showModal(`<div class="res r${it.r}"><h2 style="color:var(--rc)">${t('ctDone')}</h2>${skinCard(it)}<div class="muted">${t('rar_'+it.r)}</div><div class="btns"><button class="btn" id="resOk">${t('ok')}</button></div></div>`);
+  $('resOk').onclick=closeModal;
+  renderContracts();
+}
+
+/* ====================== INVENTORY ====================== */
+let invFilter=-1,invSort='price',invSel=new Set();
+function renderInventory(){
+  $('tab-inventory').innerHTML=`<div class="card"><h2>${t('invTitle')} <small id="invCount"></small></h2>
+  <div class="toolbar"><div class="chips" id="invChips"></div>
+  <select id="invSortSel"><option value="price" ${invSort==='price'?'selected':''}>${t('invSortPrice')}</option><option value="new" ${invSort==='new'?'selected':''}>${t('invSortNew')}</option></select>
+  <button class="btn sec" id="invSelAll">${t('invSelAll')}</button><button class="btn sec" id="invClear">${t('invClear')}</button><button class="btn" id="invSellBtn"></button></div>
+  <div class="grid skins" id="invGrid" style="max-height:none"></div></div>`;
+  $('invChips').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;invFilter=parseInt(b.dataset.f);renderInvGrid();};
+  $('invSortSel').onchange=e=>{invSort=e.target.value;renderInvGrid();};
+  $('invGrid').onclick=e=>{
+    const c=e.target.closest('.skin[data-id]');if(!c)return;const id=+c.dataset.id;
+    invSel.has(id)?invSel.delete(id):invSel.add(id);c.classList.toggle('sel',invSel.has(id));SND.click();updateInvBtn();
+  };
+  $('invSelAll').onclick=()=>{invVisible().forEach(i=>invSel.add(i.id));renderInvGrid();};
+  $('invClear').onclick=()=>{invSel.clear();renderInvGrid();};
+  $('invSellBtn').onclick=()=>{
+    if(!invSel.size)return;const g=sellItems([...invSel]);invSel.clear();SND.buy();toast('+'+fmt(g),'good');
+    updateHeader();saveState();renderInvGrid();
+  };
+  renderInvGrid();
+}
+function invVisible(){
+  let items=S.inv.filter(i=>invFilter<0||i.r===invFilter);
+  items=invSort==='price'?items.sort((a,b)=>b.price-a.price):items.sort((a,b)=>b.id-a.id);
+  return items.slice(0,300);
+}
+function renderInvGrid(){
+  const g=$('invGrid');if(!g)return;
+  invSel=new Set([...invSel].filter(id=>S.inv.some(i=>i.id===id)));
+  $('invChips').innerHTML=rarChips(invFilter,'f');
+  const items=invVisible();
+  g.innerHTML=items.length?items.map(it=>skinCard(it).replace('class="skin ',`class="skin ${invSel.has(it.id)?'sel ':''}`)).join(''):`<div class="muted">${t('invEmpty')}</div>`;
+  $('invCount').textContent=t('invCount',S.inv.length);
+  updateInvBtn();
+}
+function updateInvBtn(){
+  let s=0;S.inv.forEach(i=>{if(invSel.has(i.id))s+=i.price*QUICK;});
+  const b=$('invSellBtn');if(!b)return;
+  b.disabled=!invSel.size;b.textContent=t('invSellSel',invSel.size,fmt(s));
+}
+
+/* ====================== PROMO CODES ====================== */
+function openPromo(){
+  showModal(`<div class="promo"><div class="promoico">🎁</div><h2>${t('promoTitle')}</h2><p class="muted">${t('promoHint')}</p>
+    <input type="text" id="promoIn" maxlength="24" placeholder="${t('promoPlaceholder')}" autocomplete="off" spellcheck="false">
+    <div class="btns"><button class="btn" id="promoGo">${t('promoActivate')}</button><button class="btn sec" id="promoClose">${t('close')}</button></div>
+    <small class="muted">${t('promoCount',S.promos.length)}</small></div>`);
+  const inp=$('promoIn');inp.focus();
+  $('promoGo').onclick=()=>redeemPromo(inp.value);
+  $('promoClose').onclick=closeModal;
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter')redeemPromo(inp.value);});
+}
+function redeemPromo(raw){
+  const code=(raw||'').trim().toUpperCase().replace(/\s+/g,'');
+  if(!code)return;
+  const p=PROMOS[code];
+  if(!p){toast(t('promoInvalid'),'bad');SND.lose();return;}
+  if(S.promos.includes(code)){toast(t('promoUsed'),'bad');SND.lose();return;}
+  S.promos.push(code);
+  const got=[];
+  (p.skins||[]).forEach(([n,f,st])=>{const d=ALLMAP[n];if(d)got.push(mk(d,f,st));});
+  (p.rand||[]).forEach(([r,c])=>{
+    const pool=ALL.filter(d=>d.r===r);
+    for(let i=0;i<c;i++)got.push(mk(pick(pool),randFloat(),Math.random()<0.1));
+  });
+  let soldGain=0;
+  got.forEach(it=>{
+    if(!addItem(it))soldGain+=it.price*QUICK;
+    else if(it.r>=2)pushDrop(t('you'),it,true);
+  });
+  const money=(p.money||0)+soldGain;
+  S.balance+=money;S.xp+=p.xp||0;
+  SND.win();saveState();updateHeader();
+  let lines='';
+  if(p.money)lines+=`<div class="rewline">${t('promoMoney',fmt(p.money))}</div>`;
+  if(p.xp)lines+=`<div class="rewline">${t('promoXp',p.xp)}</div>`;
+  if(soldGain>0)lines+=`<div class="muted">${t('invFull')}: +${fmt(soldGain)}</div>`;
+  showModal(`<div class="promo"><div class="promoico">🎉</div><h2 style="color:var(--good)">${t('promoOk')}</h2><div class="muted">${code}</div>${lines}${got.length?`<div class="rewgrid">${got.map(it=>skinCard(it)).join('')}</div>`:''}<div class="btns"><button class="btn" id="resOk">${t('ok')}</button></div></div>`);
+  $('resOk').onclick=closeModal;
+}
+$('btnPromo').onclick=()=>{SND.click();openPromo();};
+
+/* ====================== SETTINGS ====================== */
+const RENDER={clicker:renderClicker,cases:renderCases,upgrader:renderUpgrader,bots:renderBots,market:renderMarket,contracts:renderContracts,inventory:renderInventory};
+function applyTheme(){
+  document.body.dataset.theme=S.settings.theme;
+  const c=getComputedStyle(document.body).getPropertyValue('--snow').trim();
+  snowColor=c||'#ffffff';
+}
+function setTheme(id){
+  S.settings.theme=id;
+  if(id==='newyear'&&!S.settings.snow){S.settings.snow=true;setSnow(true);}
+  applyTheme();renderSettings();SND.click();saveState();
+}
+function renderSettings(){
+  const s=S.settings,body=$('sBody'),st=body.scrollTop;
+  body.innerHTML=`
+  <div class="sblock"><h4>🌐 ${t('language')}</h4><div class="chips">
+    <button class="chip ${s.lang==='ru'?'on':''}" data-lang="ru">Русский</button>
+    <button class="chip ${s.lang==='en'?'on':''}" data-lang="en">English</button></div></div>
+  <div class="sblock"><h4>🎨 ${t('theme')}</h4><div class="thgrid">${THEMES.map(th=>`<button class="thcard ${th.id===s.theme?'on':''}" data-th="${th.id}" style="--t1:${th.c[0]};--t2:${th.c[1]};--t3:${th.c[2]};--t4:${th.c[3]}">${th.id==='newyear'?`<span class="newb">${t('badgeNew')}</span>`:''}<div class="thprev"><i></i><i></i><i></i></div><b>${th.emoji} ${t('th_'+th.id)}</b></button>`).join('')}</div></div>
+  <div class="sblock"><h4>❄️ ${t('effects')}</h4>
+    <div class="srow"><span>${t('snow')}</span><label class="sw"><input type="checkbox" id="sSnow" ${s.snow?'checked':''}><i></i></label></div></div>
+  <div class="sblock"><h4>🔊 ${t('sound')}</h4>
+    <div class="srow"><span>${t('soundOn')}</span><label class="sw"><input type="checkbox" id="sSound" ${s.sound?'checked':''}><i></i></label></div>
+    <div class="srow"><span>${t('volume')}</span><input type="range" id="sVol" min="0" max="100" value="${Math.round(s.vol*100)}" style="width:60%"></div>
+    <div style="margin-top:10px"><div class="muted" style="margin-bottom:8px">${t('soundPack')}</div><div class="packgrid">${PACK_IDS.map(id=>`<div class="pack ${id===s.pack?'on':''}" data-pack="${id}"><span class="pi">${PACK_EMOJI[id]}</span><span class="pt"><b>${t('snd_'+id)}</b><small>${t('snd_'+id+'_d')}</small></span><button class="pl" data-play="${id}" title="${t('play')}">▶</button></div>`).join('')}</div></div></div>
+  <div class="sblock"><h4>💾 ${t('data')}</h4><div class="srow"><span class="muted">${t('autosave')}</span><button class="btn bad" id="sReset">${t('reset')}</button></div></div>`;
+  body.scrollTop=st;
+}
+function applyLang(){
+  document.documentElement.lang=S.settings.lang;
+  document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));
+  buildTabs();updateHeader();
+  if(!(rolling||upBusy))RENDER[tab]();
+  if(!$('mSettings').classList.contains('hidden'))renderSettings();
+}
+function closeSettings(){$('mSettings').classList.add('hidden');saveState();}
+$('btnSettings').onclick=()=>{renderSettings();$('mSettings').classList.remove('hidden');SND.click();};
+$('sClose').onclick=closeSettings;
+$('sX').onclick=closeSettings;
+$('mSettings').addEventListener('click',e=>{if(e.target.id==='mSettings')closeSettings();});
+$('sBody').addEventListener('click',e=>{
+  const lg=e.target.closest('[data-lang]');
+  if(lg){S.settings.lang=lg.dataset.lang;applyLang();renderSettings();saveState();return;}
+  const th=e.target.closest('[data-th]');
+  if(th){setTheme(th.dataset.th);return;}
+  const pl=e.target.closest('[data-play]');
+  if(pl){previewPack(pl.dataset.play);return;}
+  const pk=e.target.closest('[data-pack]');
+  if(pk){S.settings.pack=pk.dataset.pack;renderSettings();previewPack(S.settings.pack);saveState();return;}
+  if(e.target.closest('#sReset')){
+    if(!confirm(t('resetConfirm')))return;
+    resetting=true;localStorage.removeItem(LS_KEY);location.reload();
+  }
+});
+$('sBody').addEventListener('change',e=>{
+  const id=e.target.id;
+  if(id==='sSound'){S.settings.sound=e.target.checked;if(S.settings.sound)SND.click();saveState();}
+  else if(id==='sSnow'){S.settings.snow=e.target.checked;setSnow(S.settings.snow);saveState();}
+  else if(id==='sVol'){SND.click();saveState();}
+});
+$('sBody').addEventListener('input',e=>{
+  if(e.target.id==='sVol'){S.settings.vol=e.target.value/100;if(master)master.gain.value=S.settings.vol;}
+});
+window.addEventListener('beforeunload',saveState);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveState();});
+
+/* ====================== MAIN LOOP & INIT ====================== */
+let lastT=performance.now(),saveAcc=0,mAcc=0,dirtyAcc=0;
+setInterval(()=>{
+  const now=performance.now();const dt=Math.min(1,(now-lastT)/1000);lastT=now;
+  const a=autoPS();if(a>0){S.balance+=a*dt;S.earned+=a*dt;}
+  botsTick(dt);
+  mAcc+=dt;if(mAcc>=1){marketTick(mAcc);mAcc=0;}
+  saveAcc+=dt;if(saveAcc>=5){saveState();saveAcc=0;}
+  dirtyAcc+=dt;
+  if(invDirty&&dirtyAcc>=1.5){
+    dirtyAcc=0;invDirty=false;
+    if(tab==='inventory')renderInvGrid();
+    else if(tab==='upgrader'&&!upBusy){renderUpInv();updateUpgrader();}
+    else if(tab==='market')renderMkInv();
+    else if(tab==='contracts'){renderCtInv();updateCt();}
+  }
+  updateHeader();
+},100);
+
+(function init(){
+  if(!THEMES.some(x=>x.id===S.settings.theme))S.settings.theme='classic';
+  if(!PACKS[S.settings.pack])S.settings.pack='classic';
+  let g='';for(let i=0;i<90;i++)g+='<i></i>';
+  $('garland').innerHTML=g;
+  fillMarket();
+  applyTheme();
+  setSnow(S.settings.snow);
+  const away=(Date.now()-S.saved)/1000;
+  if(away>15&&autoPS()>0){
+    const gain=r2(autoPS()*Math.min(away,3600)*0.5);
+    if(gain>0){S.balance+=gain;setTimeout(()=>toast(t('offline',fmt(gain)),'good'),600);}
+  }
+  for(let i=0;i<14;i++)fakeDrop();
+  setTimeout(scheduleFake,3000);
+  document.documentElement.lang=S.settings.lang;
+  document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));
+  buildTabs();
+  RENDER[tab]();
+  updateHeader();
+})();
+</script>
+</body>
+<style>
+  .spam-lock{
+    opacity:.4 !important;
+    filter:grayscale(1) !important;
+    cursor:not-allowed !important;
+    transform:none !important;
+    animation:none !important;
+  }
+  #spamWarn{
+    position:fixed;
+    left:50%;
+    top:90px;
+    transform:translateX(-50%) translateY(-20px);
+    z-index:99999;
+    background:linear-gradient(135deg,#b3122b,#7a0c1c);
+    color:#fff;
+    padding:14px 26px;
+    border-radius:12px;
+    border:1px solid rgba(255,255,255,.35);
+    box-shadow:0 10px 30px rgba(0,0,0,.55);
+    font:700 17px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    text-align:center;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .25s, transform .25s;
+  }
+  #spamWarn.show{
+    opacity:1;
+    transform:translateX(-50%) translateY(0);
+  }
+  #spamWarn small{
+    display:block;
+    margin-top:4px;
+    font-weight:500;
+    font-size:13px;
+    opacity:.9;
+  }
+</style>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ===== НАСТРОЙКИ ===== */
+  var LOCK_MS      = 15000;   // блокировка 15 секунд
+  var BURST_COUNT  = 10;      // сколько последних кликов смотрим
+  var BURST_SPAN   = 1200;    // если они уложились в это время (мс) - спам
+  var VAR_COUNT    = 15;      // для проверки "слишком ровных" интервалов
+  var VAR_MAX_STD  = 4;       // стандартное отклонение (мс) меньше этого = робот
+  var VAR_MAX_MEAN = 250;     // и средний интервал меньше этого (мс)
+  var LS_KEY       = 'cspgrader_spamlock_until';
+
+  /* Селекторы кнопки клика. Если у вашей кнопки другой id/класс - добавьте его сюда. */
+  var CLICK_SELECTOR = '#clickBtn, #click-btn, #bigClick, #clicker-btn, #clickButton, #clicker, ' +
+                       '.click-btn, .big-click, .clicker-btn, .click-button, [data-click-btn]';
+
+  var lang = (document.documentElement.lang || 'ru').toLowerCase();
+  var T = lang.indexOf('en') === 0
+    ? { title:'Slow down!', sub:'Click button is locked for', sec:'s' }
+    : { title:'Будьте помедленнее!', sub:'Кнопка клика заблокирована ещё на', sec:'с' };
+
+  var times = [];
+  var lockUntil = 0;
+  var timer = null;
+  var warn = document.createElement('div');
+  warn.id = 'spamWarn';
+  document.body.appendChild(warn);
+
+  function findClickTarget(el){
+    if(!el || !el.closest) return null;
+    var hit = el.closest(CLICK_SELECTOR);
+    if(hit) return hit;
+    // запасной вариант: ближайший предок со словом click в id/классе (кроме вкладок)
+    var n = el;
+    while(n && n !== document.body){
+      var id = (n.id || '') + ' ' + (typeof n.className === 'string' ? n.className : '');
+      var isTab = n.hasAttribute && (n.hasAttribute('data-tab') || /(^|\s|-)tab(s|btn)?(\s|-|$)/i.test(id));
+      if(/click/i.test(id) && !isTab && !/upgrade|shop|price|cost/i.test(id)) return n;
+      n = n.parentElement;
+    }
+    return null;
+  }
+
+  function allClickButtons(){
+    return Array.prototype.slice.call(document.querySelectorAll(CLICK_SELECTOR));
+  }
+
+  function setButtonsLocked(locked){
+    allClickButtons().forEach(function(b){
+      if(locked){
+        b.classList.add('spam-lock');
+        if('disabled' in b) b.disabled = true;
+      }else{
+        b.classList.remove('spam-lock');
+        if('disabled' in b) b.disabled = false;
+      }
+    });
+  }
+
+  function showWarn(){
+    var left = Math.max(0, Math.ceil((lockUntil - Date.now()) / 1000));
+    warn.innerHTML = T.title + '<small>' + T.sub + ' ' + left + ' ' + T.sec + '</small>';
+    warn.classList.add('show');
+  }
+
+  function unlock(){
+    lockUntil = 0;
+    times = [];
+    try{ localStorage.removeItem(LS_KEY); }catch(e){}
+    clearInterval(timer);
+    timer = null;
+    warn.classList.remove('show');
+    setButtonsLocked(false);
+  }
+
+  function startLock(until){
+    lockUntil = until;
+    try{ localStorage.setItem(LS_KEY, String(until)); }catch(e){}
+    setButtonsLocked(true);
+    showWarn();
+    clearInterval(timer);
+    timer = setInterval(function(){
+      if(Date.now() >= lockUntil){ unlock(); }
+      else{
+        showWarn();
+        setButtonsLocked(true); // на случай, если игра перерисовала кнопку
+      }
+    }, 250);
+  }
+
+  function isLocked(){
+    return lockUntil && Date.now() < lockUntil;
+  }
+
+  function looksLikeSpam(){
+    // 1) слишком быстро: BURST_COUNT кликов за BURST_SPAN мс
+    if(times.length >= BURST_COUNT){
+      var span = times[times.length - 1] - times[times.length - BURST_COUNT];
+      if(span < BURST_SPAN) return true;
+    }
+    // 2) слишком ровные интервалы (автокликер)
+    if(times.length >= VAR_COUNT){
+      var arr = times.slice(-VAR_COUNT), d = [], i;
+      for(i = 1; i < arr.length; i++) d.push(arr[i] - arr[i-1]);
+      var mean = 0;
+      for(i = 0; i < d.length; i++) mean += d[i];
+      mean /= d.length;
+      var v = 0;
+      for(i = 0; i < d.length; i++) v += (d[i] - mean) * (d[i] - mean);
+      var std = Math.sqrt(v / d.length);
+      if(mean < VAR_MAX_MEAN && std < VAR_MAX_STD) return true;
+    }
+    return false;
+  }
+
+  function block(e){
+    e.stopImmediatePropagation();
+    e.stopPropagation();
+    e.preventDefault();
+  }
+
+  function onEvent(e){
+    var target = findClickTarget(e.target);
+    if(!target) return;
+
+    // во время блокировки гасим любые события на кнопке
+    if(isLocked()){
+      block(e);
+      showWarn();
+      return;
+    }
+
+    // считаем только настоящие клики
+    if(e.type !== 'click') return;
+
+    // синтетические клики (скрипты, консоль) - сразу блок
+    if(e.isTrusted === false){
+      block(e);
+      startLock(Date.now() + LOCK_MS);
+      return;
+    }
+
+    var now = Date.now();
+    times.push(now);
+    if(times.length > 30) times.shift();
+
+    if(looksLikeSpam()){
+      block(e);  // этот клик тоже не засчитываем
+      startLock(now + LOCK_MS);
+    }
+  }
+
+  // перехват в фазе capture на document - раньше любых обработчиков игры
+  ['click','mousedown','mouseup','pointerdown','pointerup','touchstart','touchend','dblclick'].forEach(function(t){
+    document.addEventListener(t, onEvent, true);
+  });
+
+  // Space/Enter на сфокусированной кнопке тоже считаем кликами
+  document.addEventListener('keydown', function(e){
+    if(e.key !== ' ' && e.key !== 'Enter') return;
+    var target = findClickTarget(e.target);
+    if(!target) return;
+    if(isLocked()){ block(e); showWarn(); return; }
+    if(e.repeat){
+      // зажатая клавиша = автоповтор, считаем как спам
+      block(e);
+      startLock(Date.now() + LOCK_MS);
+    }
+  }, true);
+
+  // восстановление блокировки после перезагрузки страницы
+  try{
+    var saved = parseInt(localStorage.getItem(LS_KEY) || '0', 10);
+    if(saved && saved > Date.now()){
+      startLock(saved);
+    }
+  }catch(e){}
+
+  // если игра перерисовывает вкладки - переприменяем серый вид к новой кнопке
+  new MutationObserver(function(){
+    if(isLocked()) setButtonsLocked(true);
+  }).observe(document.body, { childList:true, subtree:true });
+})();
+</script>
+</html>
