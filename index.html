@@ -1780,6 +1780,371 @@ badge();
 })();
 </script>
 <!-- ========== /ADDON #1 ========== -->
+<style id="addon-profile-css">
+/* ---------- ПРОФИЛЬ: мини-профиль в шапке ---------- */
+.pf-head{display:flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--border);border-radius:999px;padding:3px 12px 3px 4px;cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.pf-head:hover{border-color:var(--accent);box-shadow:0 0 12px color-mix(in srgb,var(--accent) 35%,transparent)}
+.pf-head b{font-family:'Rajdhani',sans-serif;font-size:15px;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* ---------- Вкладка профиля ---------- */
+.pf-grid{display:grid;grid-template-columns:300px 1fr;gap:18px}
+@media(max-width:900px){.pf-grid{grid-template-columns:1fr}}
+.pf-left{background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center}
+.pf-avbig{display:flex;justify-content:center}
+.pf-field{margin-top:12px;text-align:left}
+.pf-field input{width:100%;margin-top:4px}
+.pf-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pf-stat{background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.pf-stat b{font-family:'Rajdhani',sans-serif;font-size:20px;display:block;margin-top:2px}
+.pf-bar{height:8px;border-radius:5px;background:var(--border);overflow:hidden;margin-top:6px}
+.pf-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 55%,#fff))}
+.avgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:12px;margin-top:8px}
+.avopt{cursor:pointer;border:2px solid transparent;transition:transform .15s}
+.avopt:hover{transform:scale(1.08)}
+.avopt.on{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)}
+/* ---------- Достижения ---------- */
+.ach{display:flex;align-items:center;gap:14px;padding:12px;margin-bottom:10px;border:1px solid var(--border);border-radius:12px;background:var(--panel2);transition:border-color .2s,box-shadow .2s}
+.ach.ready{border-color:var(--good);box-shadow:0 0 16px color-mix(in srgb,var(--good) 30%,transparent)}
+.ach.claimed{opacity:.55}
+.ach-ico{font-size:28px;width:50px;height:50px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:12px;background:var(--bg2);border:1px solid var(--border)}
+.ach-mid{flex:1;min-width:0}
+.pf-cat{margin:16px 0 10px;border-left:4px solid var(--accent);padding-left:8px;color:var(--accent);font-family:'Rajdhani',sans-serif;font-size:18px}
+/* ---------- Дорожка уровней ---------- */
+.pf-nodes{display:flex;gap:10px;overflow-x:auto;padding:16px 4px 8px}
+.pf-node{flex:none;width:64px;text-align:center;cursor:pointer}
+.pf-node small{color:var(--muted);font-size:11px}
+.pf-node-c{width:52px;height:52px;margin:0 auto 4px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;background:var(--panel2);border:2px solid var(--border);transition:transform .15s}
+.pf-node:hover .pf-node-c{transform:translateY(-3px)}
+.pf-node.done .pf-node-c{background:color-mix(in srgb,var(--good) 30%,var(--panel2));border-color:var(--good)}
+.pf-node.can .pf-node-c{border-color:var(--accent);animation:pfPulse 1.2s ease-in-out infinite}
+@keyframes pfPulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 55%,transparent)}50%{box-shadow:0 0 0 8px transparent}}
+.pf-node.future{opacity:.45;cursor:default}
+.pf-node.future:hover .pf-node-c{transform:none}
+</style>
+<script id="addon-profile">
+(function(){
+'use strict';
+if(typeof S==='undefined'||typeof mk==='undefined'){console.warn('Addon profile: основной скрипт не найден');return;}
+
+/* ================= ПЕРЕВОДЫ ================= */
+Object.assign(I18N.ru,{
+  tab_profile:'Профиль',
+  pf_sub_profile:'Профиль',pf_sub_ach:'Достижения',pf_sub_lvls:'Дорожка уровней',
+  pf_nick:'Никнейм',pf_tg:'Telegram',pf_changeAvatar:'Сменить аватар',pf_upload:'🖼 Загрузить свою',pf_presets:'Готовые аватарки',
+  pf_level:'Уровень',pf_clicks:'Клики',pf_opened:'Открыто кейсов',pf_invval:'Стоимость инвентаря',
+  pf_top:'Самый дорогой скин',pf_top_none:'Инвентарь пуст',pf_since:'В игре с',pf_save:'Сохранить',pf_saved:'Сохранено',
+  pf_reward:'Награда',ach_claim:'Забрать',ach_done:'Получено',ach_progress:'{0} / {1}',ach_toast:'🏆 Достижение выполнено: {0}',
+  pf_c_clicks:'Клики',pf_c_cases:'Кейсы',pf_c_money:'Богатство',pf_c_up:'Апгрейдер',pf_c_ct:'Контракты',
+  pf_c_mk:'Маркет',pf_c_rare:'Редкие дропы',pf_c_lvl:'Уровень',pf_c_days:'Активность',
+  lv_next:'Прогресс до следующего уровня: {0}%',lv_hint:'Нажми на 🎁, чтобы забрать награду. Каждый 5-й уровень — редкий скин, 25/30/40/50 — особые призы.',
+  lvlup:'🎉 Новый уровень: {0}!'
+});
+Object.assign(I18N.en,{
+  tab_profile:'Profile',
+  pf_sub_profile:'Profile',pf_sub_ach:'Achievements',pf_sub_lvls:'Level path',
+  pf_nick:'Nickname',pf_tg:'Telegram',pf_changeAvatar:'Change avatar',pf_upload:'🖼 Upload your own',pf_presets:'Preset avatars',
+  pf_level:'Level',pf_clicks:'Clicks',pf_opened:'Cases opened',pf_invval:'Inventory value',
+  pf_top:'Most expensive skin',pf_top_none:'Inventory is empty',pf_since:'Playing since',pf_save:'Save',pf_saved:'Saved',
+  pf_reward:'Reward',ach_claim:'Claim',ach_done:'Claimed',ach_progress:'{0} / {1}',ach_toast:'🏆 Achievement unlocked: {0}',
+  pf_c_clicks:'Clicks',pf_c_cases:'Cases',pf_c_money:'Wealth',pf_c_up:'Upgrader',pf_c_ct:'Contracts',
+  pf_c_mk:'Market',pf_c_rare:'Rare drops',pf_c_lvl:'Level',pf_c_days:'Activity',
+  lv_next:'Progress to next level: {0}%',lv_hint:'Click 🎁 to claim a reward. Every 5th level gives a rare skin, 25/30/40/50 give special prizes.',
+  lvlup:'🎉 New level: {0}!'
+});
+
+/* ================= ХЕЛПЕРЫ ================= */
+function wrap(name,fn){const o=window[name];if(typeof o!=='function')return;window[name]=function(){return fn(o,this,arguments);};}
+const lang=()=>S.settings.lang==='en'?'en':'ru';
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const playerNick=()=>((S.profile&&S.profile.name)||'Player').slice(0,16);
+
+/* ================= СОСТОЯНИЕ (дефолты, совместимо со старыми сейвами) ================= */
+S.profile=Object.assign({name:'Player',tg:'',avatar:0,streak:0,lastDay:'',created:Date.now()},S.profile||{});
+S.ach=Object.assign({claimed:{},toasted:{},counters:{}},S.ach||{});
+S.ach.counters=Object.assign({up:0,ct:0,mk:0,rare:0,cov:0},S.ach.counters||{});
+S.rewards=Object.assign({claimed:[]},S.rewards||{});
+if(!Array.isArray(S.rewards.claimed))S.rewards.claimed=[];
+
+/* серия дней (по дате входа) */
+function pfDay(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+(function(){
+  const tk=pfDay(),y=new Date();y.setDate(y.getDate()-1);
+  if(S.profile.lastDay!==tk){
+    S.profile.streak=(S.profile.lastDay===pfDay(y))?(S.profile.streak||0)+1:1;
+    S.profile.lastDay=tk;saveState();
+  }
+})();
+
+/* ================= АВАТАРКИ ================= */
+const AVATARS=[
+  {e:'🦊',c:['#ff9a3c','#c94f1e']},{e:'🐺',c:['#6b7c8c','#2b3a4a']},{e:'🐉',c:['#3ddc84','#0c6b55']},{e:'🎯',c:['#f0a830','#7a4a08']},
+  {e:'💀',c:['#c7d0da','#4a5560']},{e:'🤖',c:['#4aa3ff','#1a3a7a']},{e:'👾',c:['#ff2bd6','#5e1a7a']},{e:'🎅',c:['#ff3b4a','#7a0c1c']},
+  {e:'🐱',c:['#ffd24a','#b06a1e']},{e:'🦉',c:['#a78bcf','#3a2a6e']},{e:'⚡',c:['#00f0ff','#0c5a7a']},{e:'🔥',c:['#ff6a2b','#8a1a0c']},
+  {e:'🌙',c:['#8fb0d6','#173868']},{e:'🎄',c:['#2ee6a6','#0c6b45']}
+];
+function pfAvatarHtml(sz){
+  const a=S.profile.avatar;
+  if(typeof a==='string'&&a.indexOf('data:')===0)
+    return `<img src="${a}" alt="" style="width:${sz}px;height:${sz}px;border-radius:50%;object-fit:cover;display:block">`;
+  const i=(typeof a==='number'?a:0)%AVATARS.length,p=AVATARS[i];
+  return `<div style="width:${sz}px;height:${sz}px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:${Math.round(sz*0.55)}px;background:linear-gradient(135deg,${p.c[0]},${p.c[1]})">${p.e}</div>`;
+}
+function setAvatar(v){S.profile.avatar=v;saveState();pfHeadUpdate(true);if(tab==='profile')renderProfile();}
+function openAvatarPicker(){
+  const cur=typeof S.profile.avatar==='number'?S.profile.avatar:-1;
+  const grid=AVATARS.map((a,i)=>`<button class="avopt ${i===cur?'on':''}" data-avp="${i}" style="width:64px;height:64px;font-size:32px;background:linear-gradient(135deg,${a.c[0]},${a.c[1]});border-radius:50%">${a.e}</button>`).join('');
+  showModal(`<div><h2>${t('pf_changeAvatar')}</h2>
+    <p class="muted">${t('pf_presets')}</p>
+    <div class="avgrid" id="pfAvGrid">${grid}</div>
+    <div style="margin-top:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <button class="btn sec" id="pfUploadBtn">${t('pf_upload')}</button>
+      <input type="file" id="pfFile" accept="image/*" class="hidden">
+      <button class="btn" id="pfAvOk" style="margin-left:auto">${t('ok')}</button></div></div>`);
+  $('pfAvGrid').onclick=e=>{const b=e.target.closest('[data-avp]');if(!b)return;setAvatar(+b.dataset.avp);openAvatarPicker();};
+  $('pfUploadBtn').onclick=()=>$('pfFile').click();
+  $('pfFile').onchange=e=>pfUpload(e.target);
+  $('pfAvOk').onclick=closeModal;
+}
+function pfUpload(inp){
+  const f=inp.files&&inp.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+    const img=new Image();
+    img.onload=()=>{
+      const cv=document.createElement('canvas');cv.width=128;cv.height=128;
+      const ctx=cv.getContext('2d'),s=Math.min(img.width,img.height);
+      ctx.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,128,128);
+      S.profile.avatar=cv.toDataURL('image/png');
+      saveState();pfHeadUpdate(true);if(tab==='profile')renderProfile();
+      closeModal();toast(t('pf_saved'),'good');
+    };
+    img.src=rd.result;
+  };
+  rd.readAsDataURL(f);
+}
+
+/* ================= НАГРАДЫ (общие) ================= */
+function rewText(r){
+  const p=[];
+  if(r.m)p.push('💵 '+fmt(r.m));
+  if(r.x)p.push('✨ '+r.x+' XP');
+  if(r.skin)p.push('🎁 '+r.skin[0]);
+  return p.join(' · ');
+}
+function pfGrant(r){
+  const msg=[];
+  if(r.m){S.balance+=r.m;msg.push('+'+fmt(r.m));}
+  if(r.x){S.xp+=r.x;msg.push('+'+r.x+' XP');}
+  if(r.skin){
+    const d=ALLMAP[r.skin[0]];
+    if(d){
+      const it=mk(d,r.skin[1],r.skin[2]);
+      if(addItem(it)){msg.push(dispName(it));if(it.r>=2)pushDrop(playerNick(),it,true);}
+      else{S.balance+=it.price*QUICK;msg.push('+'+fmt(it.price*QUICK));}
+    }
+  }
+  saveState();updateHeader();
+  return msg.join(' · ');
+}
+
+/* ================= ДОСТИЖЕНИЯ ================= */
+const ACH=[
+  {id:'cl1',c:'clicks',i:'👆',n:{ru:'Первые шаги',en:'First steps'},d:{ru:'Сделай 500 кликов',en:'Make 500 clicks'},goal:500,p:()=>S.clicks,r:{m:1}},
+  {id:'cl2',c:'clicks',i:'💪',n:{ru:'Тренированный палец',en:'Trained finger'},d:{ru:'Сделай 2 500 кликов',en:'Make 2,500 clicks'},goal:2500,p:()=>S.clicks,r:{m:4}},
+  {id:'cl3',c:'clicks',i:'⚡',n:{ru:'Клик-машина',en:'Click machine'},d:{ru:'Сделай 10 000 кликов',en:'Make 10,000 clicks'},goal:10000,p:()=>S.clicks,r:{m:15}},
+  {id:'cl4',c:'clicks',i:'🦾',n:{ru:'Человек-турбина',en:'Human turbine'},d:{ru:'Сделай 50 000 кликов',en:'Make 50,000 clicks'},goal:50000,p:()=>S.clicks,r:{m:75}},
+  {id:'cs1',c:'cases',i:'📦',n:{ru:'Первые кейсы',en:'First cases'},d:{ru:'Открой 10 кейсов',en:'Open 10 cases'},goal:10,p:()=>S.opened,r:{m:2}},
+  {id:'cs2',c:'cases',i:'🎰',n:{ru:'Любитель кейсов',en:'Case lover'},d:{ru:'Открой 50 кейсов',en:'Open 50 cases'},goal:50,p:()=>S.opened,r:{m:8}},
+  {id:'cs3',c:'cases',i:'🏭',n:{ru:'Ферма кейсов',en:'Case farm'},d:{ru:'Открой 200 кейсов',en:'Open 200 cases'},goal:200,p:()=>S.opened,r:{m:35}},
+  {id:'cs4',c:'cases',i:'👑',n:{ru:'Кейс-магнат',en:'Case magnate'},d:{ru:'Открой 1000 кейсов',en:'Open 1,000 cases'},goal:1000,p:()=>S.opened,r:{m:180}},
+  {id:'bl1',c:'money',i:'💵',n:{ru:'Первая сотня',en:'First hundred'},d:{ru:'Накопи баланс $100',en:'Reach $100 balance'},goal:100,p:()=>S.balance,r:{m:5}},
+  {id:'bl2',c:'money',i:'💰',n:{ru:'Тысячник',en:'Thousandaire'},d:{ru:'Накопи баланс $1 000',en:'Reach $1,000 balance'},goal:1000,p:()=>S.balance,r:{m:80}},
+  {id:'er1',c:'money',i:'📈',n:{ru:'Заработок',en:'Earner'},d:{ru:'Заработай $5 000 за всё время',en:'Earn $5,000 total'},goal:5000,p:()=>S.earned,r:{m:20}},
+  {id:'er2',c:'money',i:'🏦',n:{ru:'Банкир',en:'Banker'},d:{ru:'Заработай $50 000 за всё время',en:'Earn $50,000 total'},goal:50000,p:()=>S.earned,r:{m:250}},
+  {id:'up1',c:'up',i:'⬆️',n:{ru:'Первая попытка',en:'First try'},d:{ru:'Сделай 1 апгрейд',en:'Do 1 upgrade'},goal:1,p:()=>S.ach.counters.up,r:{m:1.5}},
+  {id:'up2',c:'up',i:'🎲',n:{ru:'Апгрейдер',en:'Upgrader'},d:{ru:'Сделай 25 апгрейдов',en:'Do 25 upgrades'},goal:25,p:()=>S.ach.counters.up,r:{m:20}},
+  {id:'up3',c:'up',i:'🚀',n:{ru:'Сердце азарта',en:'Risk taker'},d:{ru:'Сделай 100 апгрейдов',en:'Do 100 upgrades'},goal:100,p:()=>S.ach.counters.up,r:{m:100}},
+  {id:'ct1',c:'ct',i:'📜',n:{ru:'Подписант',en:'Signatory'},d:{ru:'Подпиши 1 контракт',en:'Sign 1 contract'},goal:1,p:()=>S.ach.counters.ct,r:{m:2}},
+  {id:'ct2',c:'ct',i:'🧪',n:{ru:'Алхимик',en:'Alchemist'},d:{ru:'Подпиши 25 контрактов',en:'Sign 25 contracts'},goal:25,p:()=>S.ach.counters.ct,r:{m:60}},
+  {id:'mk1',c:'mk',i:'🏪',n:{ru:'Покупатель',en:'Buyer'},d:{ru:'Купи 1 скин на маркете',en:'Buy 1 skin on the market'},goal:1,p:()=>S.ach.counters.mk,r:{m:1}},
+  {id:'mk2',c:'mk',i:'🛒',n:{ru:'Оптовик',en:'Wholesaler'},d:{ru:'Купи 40 скинов на маркете',en:'Buy 40 skins on the market'},goal:40,p:()=>S.ach.counters.mk,r:{m:50}},
+  {id:'rr1',c:'rare',i:'🔪',n:{ru:'Первый нож',en:'First knife'},d:{ru:'Выбей нож или перчатки',en:'Drop a knife or gloves'},goal:1,p:()=>S.ach.counters.rare,r:{m:60,x:100}},
+  {id:'rr2',c:'rare',i:'🏆',n:{ru:'Коллекционер редкостей',en:'Rare collector'},d:{ru:'Выбей 5 ножей или перчаток',en:'Drop 5 knives or gloves'},goal:5,p:()=>S.ach.counters.rare,r:{m:400}},
+  {id:'cv1',c:'rare',i:'🔴',n:{ru:'Тайный агент',en:'Covert agent'},d:{ru:'Выбей 10 тайных предметов',en:'Drop 10 covert items'},goal:10,p:()=>S.ach.counters.cov,r:{m:60}},
+  {id:'lv5',c:'lvl',i:'⭐',n:{ru:'Уровень 5',en:'Level 5'},d:{ru:'Достигни 5 уровня',en:'Reach level 5'},goal:5,p:()=>lvlInfo(S.xp).lv,r:{m:5}},
+  {id:'lv10',c:'lvl',i:'🌟',n:{ru:'Уровень 10',en:'Level 10'},d:{ru:'Достигни 10 уровня',en:'Reach level 10'},goal:10,p:()=>lvlInfo(S.xp).lv,r:{skin:['AK-47 | Nightwish',0.15,false]}},
+  {id:'lv20',c:'lvl',i:'💫',n:{ru:'Уровень 20',en:'Level 20'},d:{ru:'Достигни 20 уровня',en:'Reach level 20'},goal:20,p:()=>lvlInfo(S.xp).lv,r:{skin:['AWP | Chrome Cannon',0.08,false]}},
+  {id:'lv30',c:'lvl',i:'🌠',n:{ru:'Уровень 30',en:'Level 30'},d:{ru:'Достигни 30 уровня',en:'Reach level 30'},goal:30,p:()=>lvlInfo(S.xp).lv,r:{skin:['★ Huntsman Knife | Lore',0.25,false]}},
+  {id:'lv50',c:'lvl',i:'🚀',n:{ru:'Уровень 50',en:'Level 50'},d:{ru:'Достигни 50 уровня',en:'Reach level 50'},goal:50,p:()=>lvlInfo(S.xp).lv,r:{skin:['AWP | Dragon Lore',0.55,false]}},
+  {id:'dy3',c:'days',i:'📅',n:{ru:'3 дня в игре',en:'3 days in game'},d:{ru:'Играй 3 дня подряд',en:'Play 3 days in a row'},goal:3,p:()=>S.profile.streak||0,r:{m:5}},
+  {id:'dy7',c:'days',i:'🔥',n:{ru:'Неделя в игре',en:'Week in game'},d:{ru:'Играй 7 дней подряд',en:'Play 7 days in a row'},goal:7,p:()=>S.profile.streak||0,r:{skin:['USP-S | Jawbreaker',0.12,false]}},
+  {id:'dy30',c:'days',i:'💎',n:{ru:'Месяц в игре',en:'Month in game'},d:{ru:'Играй 30 дней подряд',en:'Play 30 days in a row'},goal:30,p:()=>S.profile.streak||0,r:{skin:['★ Kukri Knife | Slaughter',0.20,false]}}
+];
+
+/* счётчики через обёртки (компонуются с addon1) */
+wrap('doUpgrade',(o,th,a)=>{const r=o.apply(th,a);S.ach.counters.up++;return r;});
+wrap('signContract',(o,th,a)=>{const n=S.inv.length;const r=o.apply(th,a);if(S.inv.length<n)S.ach.counters.ct++;return r;});
+wrap('buyListing',(o,th,a)=>{const b=S.balance;const r=o.apply(th,a);if(S.balance<b-1e-9)S.ach.counters.mk++;return r;});
+wrap('finishOpen',(o,th,a)=>{const r=o.apply(th,a);const it=a[0];if(it){if(it.r>=4)S.ach.counters.rare++;if(it.r===3)S.ach.counters.cov++;}return r;});
+
+/* ник в ленте дропа вместо "Ты/You" */
+wrap('pushDrop',(o,th,a)=>{if(a[0]===I18N.ru.you||a[0]===I18N.en.you)a[0]=playerNick();return o.apply(th,a);});
+
+/* ================= ПОДАРКИ ЗА УРОВНИ ================= */
+const LVL_SKINS=[['Zeus x27 | Olympus',0.10],['USP-S | Jawbreaker',0.15],['P2000 | Wicked Sick',0.10],['UMP-45 | Wild Child',0.08],['M4A1-S | Black Lotus',0.20]];
+function lvlReward(lv){
+  const r={m:r2(2+lv*1.5),x:lv*8};
+  if(lv===25)r.skin=['★ Kukri Knife | Slaughter',0.18,false];
+  else if(lv===30)r.skin=['★ Specialist Gloves | Field Agent',0.22,false];
+  else if(lv===40)r.skin=['AK-47 | Fire Serpent',0.35,false];
+  else if(lv===50)r.skin=['AWP | Dragon Lore',0.55,false];
+  else if(lv%10===0)r.skin=['AWP | Duality',0.05,false];
+  else if(lv%5===0){const s=LVL_SKINS[(lv/5-1)%LVL_SKINS.length];r.skin=[s[0],s[1],false];}
+  return r;
+}
+function lvlClaim(lv){
+  const li=lvlInfo(S.xp);
+  if(lv>li.lv||S.rewards.claimed.includes(lv))return;
+  S.rewards.claimed.push(lv);
+  const got=pfGrant(lvlReward(lv));
+  SND.win();toast('🎁 '+t('ach_claim')+': '+got,'good');
+  if(tab==='profile')renderProfile();
+}
+function achClaim(id){
+  const a=ACH.find(x=>x.id===id);if(!a||S.ach.claimed[id]||a.p()<a.goal)return;
+  S.ach.claimed[id]=true;
+  const got=pfGrant(a.r);
+  SND.buy();toast('🏆 '+(a.n[lang()]||a.n.en)+' — '+got,'good');
+  if(tab==='profile')renderProfile();
+}
+
+/* ================= ВКЛАДКА "ПРОФИЛЬ" ================= */
+if(!TABS.includes('profile'))TABS.push('profile');
+TAB_ICON.profile='👤';RENDER.profile=renderProfile;
+const sec=document.createElement('section');sec.id='tab-profile';sec.className='hidden';
+$('tab-inventory').after(sec);
+let pfView='profile';
+
+function renderProfile(){
+  const subs=[['profile',t('pf_sub_profile')],['ach',t('pf_sub_ach')],['lvls',t('pf_sub_lvls')]]
+    .map(([k,l])=>`<button class="chip ${pfView===k?'on':''}" data-pfsub="${k}">${l}</button>`).join('');
+  sec.innerHTML=`<div class="card"><div class="toolbar"><h2 style="margin:0">👤 ${t('tab_profile')}</h2><div class="chips">${subs}</div></div><div id="pfBody"></div></div>`;
+  if(pfView==='profile')renderPfInfo();
+  else if(pfView==='ach')renderAch();
+  else renderLevels();
+}
+
+function renderPfInfo(){
+  const li=lvlInfo(S.xp),L=lang();
+  const top=S.inv.reduce((m,it)=>!m||it.price>m.price?it:m,null);
+  const since=new Date(S.profile.created||Date.now()).toLocaleDateString(L==='en'?'en-US':'ru-RU');
+  $('pfBody').innerHTML=`<div class="pf-grid">
+    <div class="pf-left">
+      <div class="pf-avbig">${pfAvatarHtml(96)}</div>
+      <button class="btn sec" id="pfAvBtn" style="margin-top:10px">${t('pf_changeAvatar')}</button>
+      <div class="pf-field"><label class="muted">${t('pf_nick')} (max 16)</label><input type="text" id="pfNick" maxlength="16" value="${esc(playerNick())}"></div>
+      <div class="pf-field"><label class="muted">${t('pf_tg')}</label><input type="text" id="pfTg" maxlength="32" placeholder="@username" value="${esc(S.profile.tg||'')}"></div>
+      <button class="btn" id="pfSave" style="margin-top:12px">${t('pf_save')}</button>
+    </div>
+    <div>
+      <div class="pf-stats">
+        <div class="pf-stat"><small class="muted">${t('pf_level')}</small><b>${li.lv}</b><div class="xpbar" style="height:6px;margin-top:6px"><i style="width:${(li.p*100).toFixed(1)}%"></i></div></div>
+        <div class="pf-stat"><small class="muted">${t('balance')}</small><b style="color:var(--accent)">${fmt(S.balance)}</b></div>
+        <div class="pf-stat"><small class="muted">${t('pf_clicks')}</small><b>${S.clicks}</b></div>
+        <div class="pf-stat"><small class="muted">${t('pf_opened')}</small><b>${S.opened}</b></div>
+        <div class="pf-stat"><small class="muted">${t('pf_invval')}</small><b>${fmt(invTotal())}</b></div>
+        <div class="pf-stat"><small class="muted">${t('pf_since')}</small><b style="font-size:15px">${since}</b></div>
+      </div>
+      <h3 style="margin:16px 0 10px">${t('pf_top')}</h3>
+      ${top?`<div style="max-width:180px">${skinCard(top)}</div>`:`<div class="muted">${t('pf_top_none')}</div>`}
+    </div>
+  </div>`;
+  $('pfAvBtn').onclick=openAvatarPicker;
+  $('pfSave').onclick=()=>{
+    S.profile.name=($('pfNick').value||'').trim().slice(0,16)||'Player';
+    S.profile.tg=($('pfTg').value||'').trim().slice(0,32);
+    saveState();pfHeadUpdate(true);toast(t('pf_saved'),'good');SND.buy();
+  };
+}
+
+function renderAch(){
+  const L=lang();
+  const cats=[['clicks',t('pf_c_clicks')],['cases',t('pf_c_cases')],['money',t('pf_c_money')],['up',t('pf_c_up')],['ct',t('pf_c_ct')],['mk',t('pf_c_mk')],['rare',t('pf_c_rare')],['lvl',t('pf_c_lvl')],['days',t('pf_c_days')]];
+  let h='';
+  for(const [cid,cl] of cats){
+    h+=`<div class="pf-cat">${cl}</div>`;
+    h+=ACH.filter(a=>a.c===cid).map(a=>{
+      const pr=Math.min(a.p(),a.goal),done=!!S.ach.claimed[a.id],can=!done&&pr>=a.goal;
+      return `<div class="ach ${done?'claimed':can?'ready':''}">
+        <div class="ach-ico">${a.i}</div>
+        <div class="ach-mid"><b>${a.n[L]||a.n.en}</b><div class="muted">${a.d[L]||a.d.en}</div>
+          <div class="pf-bar"><i style="width:${(pr/a.goal*100).toFixed(1)}%"></i></div>
+          <small class="muted">${t('ach_progress',pr,a.goal)} · ${t('pf_reward')}: ${rewText(a.r)}</small></div>
+        <button class="btn" data-ach="${a.id}" ${can?'':'disabled'}>${done?'✓':t('ach_claim')}</button></div>`;
+    }).join('');
+  }
+  $('pfBody').innerHTML=h;
+}
+
+function renderLevels(){
+  const li=lvlInfo(S.xp);
+  let nodes='';
+  for(let lv=1;lv<=50;lv++){
+    const claimed=S.rewards.claimed.includes(lv);
+    const can=!claimed&&lv<=li.lv;
+    const cls=claimed?'done':can?'can':'future';
+    const inner=claimed?'✓':can?'🎁':'🔒';
+    nodes+=`<div class="pf-node ${cls}" data-lv="${lv}" title="${esc(rewText(lvlReward(lv)))}"><div class="pf-node-c">${inner}</div><small>${lv}</small></div>`;
+  }
+  $('pfBody').innerHTML=`
+    <div class="muted" style="margin-bottom:8px">${t('lv_next',(li.p*100).toFixed(1))}</div>
+    <div class="xpbar" style="height:10px;margin-bottom:6px"><i style="width:${(li.p*100).toFixed(1)}%"></i></div>
+    <div class="pf-nodes" id="pfNodes">${nodes}</div>
+    <p class="muted" style="margin-top:10px">${t('lv_hint')}</p>`;
+  const nodesEl=$('pfNodes');
+  const curN=nodesEl.querySelector(`[data-lv="${Math.min(li.lv,50)}"]`);
+  if(curN)nodesEl.scrollLeft=curN.offsetLeft-nodesEl.offsetLeft-200;
+}
+
+sec.addEventListener('click',e=>{
+  const sub=e.target.closest('[data-pfsub]');
+  if(sub){pfView=sub.dataset.pfsub;renderProfile();SND.click();return;}
+  const ab=e.target.closest('[data-ach]');
+  if(ab&&!ab.disabled){achClaim(ab.dataset.ach);return;}
+  const nd=e.target.closest('[data-lv]');
+  if(nd)lvlClaim(+nd.dataset.lv);
+});
+
+/* ================= МИНИ-ПРОФИЛЬ В ШАПКЕ ================= */
+const chip=document.createElement('div');
+chip.className='pf-head';chip.id='pfHead';
+document.querySelector('header .stats').insertBefore(chip,$('btnDaily')||$('btnPromo'));
+chip.onclick=()=>{SND.click();showTab('profile');};
+let headCache='';
+function pfHeadUpdate(force){
+  const html=`<span class="pf-av">${pfAvatarHtml(28)}</span><b>${esc(playerNick())}</b>`;
+  if(force||html!==headCache){headCache=html;chip.innerHTML=html;}
+}
+pfHeadUpdate(true);
+
+/* ================= ОПОВЕЩЕНИЯ: уровень + достижения ================= */
+let lastLv=lvlInfo(S.xp).lv;
+setInterval(()=>{
+  const li=lvlInfo(S.xp);
+  if(li.lv>lastLv){lastLv=li.lv;toast(t('lvlup',li.lv),'good');SND.win();}
+  for(const a of ACH){
+    if(!S.ach.claimed[a.id]&&!S.ach.toasted[a.id]&&a.p()>=a.goal){
+      S.ach.toasted[a.id]=1;
+      toast(t('ach_toast',a.n[lang()]||a.n.en),'good');
+    }
+  }
+  pfHeadUpdate();
+},1000);
+
+/* ================= СТАРТ ================= */
+buildTabs();
+updateHeader();
+})();
+</script>
 <style>
   html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   button, .tab, [role="button"] { -webkit-user-select: none; user-select: none; }
